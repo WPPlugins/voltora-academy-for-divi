@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Voltora Academy Welcome Module - SafeColor Bound Architecture Configuration
+   Enhanced for a festive, enterprise-grade onboarding experience
+   ========================================================================== */
+
+/* ---------- Container – centers card, adds subtle texture ---------- */
+.dp-lms-welcome-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  padding: 20px;
+  /* subtle festive dots pattern (uses primary color with low opacity) */
+  background-image: radial-gradient(circle, var(--dp-accent, #0073aa) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-color: var(--et-builder-global-background-color, #f8f9fa);
+  opacity: 0.9;
+}
+
+/* ---------- Card – the main welcome card ---------- */
+.dp-lms-welcome-card {
+  background: var(--et-builder-global-background-color, #ffffff) !important;
+  border-radius: 32px !important;
+  padding: 48px 40px 40px !important;
+  max-width: 560px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08), 0 8px 20px rgba(0, 0, 0, 0.04) !important;
+  text-align: center !important;
+  font-family: var(--et-builder-global-font-body, inherit) !important;
+  position: relative !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+  /* decorative gradient border */
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  border-image: linear-gradient(135deg, var(--dp-accent, #0073aa), var(--dp-accent-light, #00c853)) 1 !important;
+  border-image-slice: 1 !important;
+}
+
+/* subtle hover lift */
+.dp-lms-welcome-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.12), 0 12px 28px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* accent bar at top of card */
+.dp-lms-welcome-card::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 80px !important;
+  height: 4px !important;
+  background: linear-gradient(90deg, var(--dp-accent, #0073aa), var(--dp-accent-light, #00c853)) !important;
+  border-radius: 0 0 4px 4px !important;
+}
+
+/* ---------- Badge (icon container) ---------- */
+.dp-lms-welcome-badge {
+  background: linear-gradient(135deg, var(--dp-accent, #0073aa), var(--dp-accent-light, #00c853)) !important;
+  width: 88px !important;
+  height: 88px !important;
+  margin: 0 auto 24px auto !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+  position: relative !important;
+}
+
+/* subtle pulse animation for the badge */
+.dp-lms-welcome-badge::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: -6px !important;
+  border-radius: 50% !important;
+  border: 2px solid var(--dp-accent, #2b87da) !important;
+  opacity: 0.3 !important;
+  animation: pulse-ring 2s ease-in-out infinite !important;
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 0.3; }
+  50%  { transform: scale(1.15); opacity: 0.1; }
+  100% { transform: scale(1); opacity: 0.3; }
+}
+
+/* ---------- Icon (emoji or SVG) ---------- */
+.dp-lms-welcome-icon {
+  font-size: 40px !important;
+  color: var(--dp-contrast-text, #ffffff) !important;
+  line-height: 1 !important;
+  animation: sparkle 3s ease-in-out infinite !important;
+}
+
+@keyframes sparkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50%      { transform: scale(1.1) rotate(8deg); }
+}
+
+/* ---------- Title ---------- */
+.dp-lms-welcome-title {
+  font-family: var(--et-builder-global-font-heading, inherit) !important;
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  margin: 0 0 12px 0 !important;
+  color: var(--et-builder-global-text-color, 7) !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* ---------- Salutation ("Welcome aboard!") ---------- */
+.dp-lms-welcome-salutation {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  margin-bottom: 16px !important;
+  color: var(--dp-accent, #0073aa) !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* ---------- Instruction text ---------- */
+.dp-lms-welcome-instruction p {
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+  margin-bottom: 32px !important;
+  color: var(--et-builder-global-text-color, #555555) !important;
+  opacity: 0.85 !important;
+  max-width: 400px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* ---------- Footer (CTA wrapper) ---------- */
+.dp-lms-welcome-footer {
+  margin-top: 8px !important;
+}
+
+/* ---------- Call-to-Action Button ---------- */
+.dp-lms-welcome-cta {
+  display: inline-block !important;
+  background: linear-gradient(135deg, var(--dp-accent, #0073aa), var(--dp-accent-light, #00c853)) !important;
+  color: var(--dp-contrast-text, #ffffff) !important;
+  padding: 16px 40px !important;
+  border-radius: 50px !important;
+  font-family: var(--et-builder-global-font-heading, inherit) !important;
+  font-weight: 600 !important;
+  font-size: 18px !important;
+  text-decoration: none !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1) !important;
+  letter-spacing: 0.01em !important;
+}
+
+.dp-lms-welcome-cta:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15) !important;
+  opacity: 0.95 !important;
+}
+
+.dp-lms-welcome-cta:active {
+  transform: scale(0.97) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ---------- Error fallback (if something fails) ---------- */
+.dp-lms-welcome-error {
+  padding: 40px 20px !important;
+  text-align: center !important;
+  color: var(--et-builder-global-text-color, #555) !important;
+  background: var(--et-builder-global-background-color, #fff) !important;
+  border: 1px solid #ccc !important;
+  border-radius: 8px !important;
+  max-width: 400px !important;
+  margin: 40px auto !important;
+  font-family: var(--et-builder-global-font-body, inherit) !important;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  .dp-lms-welcome-card {
+    padding: 32px 20px !important;
+  }
+  .dp-lms-welcome-title {
+    font-size: 26px !important;
+  }
+  .dp-lms-welcome-salutation {
+    font-size: 18px !important;
+  }
+  .dp-lms-welcome-badge {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  .dp-lms-welcome-icon {
+    font-size: 32px !important;
+  }
+  .dp-lms-welcome-cta {
+    padding: 14px 28px !important;
+    font-size: 16px !important;
+  }
+  .dp-lms-welcome-container {
+    min-height: 50vh !important;
+  }
+}

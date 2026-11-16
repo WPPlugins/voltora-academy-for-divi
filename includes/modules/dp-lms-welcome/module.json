@@ -1,0 +1,45 @@
+{
+	"name": "dp/lms-welcome",
+	"title": "Voltora Onboarding Welcome",
+	"category": "module",
+	"moduleClassName": "dp_lms_welcome",
+	"moduleOrderClassName": "dp_lms_welcome",
+	"attributes": {
+		"module": {
+			"type": "object",
+			"selector": "{{selector}}"
+		},
+		"headline": {
+			"type": "string",
+			"default": "Account Created Successfully!",
+			"toggle": "main_content",
+			"focus": "headline",
+			"backend_control": "text"
+		},
+		"title": {
+			"type": "object",
+			"selector": "{{selector}} .dp-lms-welcome-title"
+		},
+		"content": {
+			"type": "object",
+			"selector": "{{selector}} .dp-lms-welcome-salutation, {{selector}} .dp-lms-welcome-instruction p"
+		}
+	},
+	"settings": {
+		"content": {
+			"main_content": {
+				"title": "Module Content",
+				"priority": 10,
+				"fields": {
+					"headline": {
+						"label": "Custom Welcome Message",
+						"type": "text",
+						"description": "Customize the primary onboarding headline displayed to your students."
+					}
+				}
+			}
+		},
+		"design": "auto",
+		"advanced": "auto"
+	}
+}

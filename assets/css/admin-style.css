@@ -1,0 +1,1481 @@
+/* Adaptive UI */
+:root {
+    --dp-accent-color: ;
+    --dp-accent: var(--dp-accent-color);
+}
+
+/* 1. Dashboard Page Title */
+.dp-lms-admin-wrap h1 {
+    font-family: inherit !important;
+    font-weight: 600 !important;
+}
+
+/* 2. Stat Cards */
+.dp-stat-card {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.dp-stat-card .dp-stat-label {
+    font-size: 0.75rem;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+.dp-stat-card .dp-stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    padding-top: 0.25rem;
+}
+
+/* 3. Unified Button Base */
+.dp-lms-button, .dp-btn, .dp-btn-outline,
+.dp-edit-btn, .dp-delete-btn, .dp-add-module-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-decoration: none;
+    border-radius: 8px !important;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: 1px solid var(--dp-accent-color);
+    white-space: nowrap;
+    line-height: 1.3;
+}
+
+.dp-lms-button:focus, .dp-btn:focus, .dp-btn-outline:focus,
+.dp-edit-btn:focus, .dp-delete-btn:focus, .dp-add-module-btn:focus,
+.dp-lms-button:focus-visible, .dp-btn:focus-visible,
+.dp-btn-outline:focus-visible, .dp-edit-btn:focus-visible,
+.dp-delete-btn:focus-visible, .dp-add-module-btn:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(146, 60, 72, 0.25) !important;
+}
+
+/* 4. Primary Buttons */
+.dp-lms-button.primary, .dp-btn, .dp-add-module-btn {
+    background: var(--dp-accent-color) !important;
+    color: #fff !important;
+    border: 1px solid var(--dp-accent-color) !important;
+}
+.dp-lms-button.primary:hover, .dp-btn:hover {
+    filter: brightness(1.1);
+}
+
+/* 5. Outline / Secondary Buttons */
+.dp-btn-outline, .dp-lms-button.secondary {
+    background: transparent;
+    color: var(--dp-accent-color);
+    border: 1px solid var(--dp-accent-color);
+}
+.dp-btn-outline:hover, .dp-lms-button.secondary:hover {
+    background: var(--dp-accent-color) !important;
+    color: #fff !important;
+}
+
+/* 6. Edit Button */
+.dp-edit-btn {
+    background: transparent;
+    color: var(--dp-accent-color);
+    border: 1px solid var(--dp-accent-color);
+}
+.dp-edit-btn:hover {
+    background: var(--dp-accent-color) !important;
+    color: #fff !important;
+}
+
+/* 7. Delete Button */
+.dp-delete-btn {
+    background: transparent;
+    color: var(--dp-accent-color);
+    border: 1px solid var(--dp-accent-color);
+    opacity: 0.75;
+}
+.dp-delete-btn:hover {
+    background: var(--dp-accent-color) !important;
+    color: #fff !important;
+    opacity: 1;
+}
+
+/* 8. Back Link Position */
+.dp-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+}
+
+/* 9. Search Bar */
+#dp-course-search {
+    padding: 12px 16px;
+    border: 2px solid #eee;
+    border-radius: 10px;
+    width: 320px;
+    transition: border-color 0.2s;
+}
+#dp-course-search:focus {
+    border-color: var(--dp-accent-color);
+    outline: none;
+}
+
+/* 10. Category Pill */
+.dp-cat-pill {
+    background: var(--dp-accent-color);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* 11. Accordion Grid */
+.dp-accordion-grid {
+    display: none;
+}
+.dp-accordion-grid.dp-accordion-open {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+}
+
+#dp-teacher-table {
+    width: 100%;
+}
+
+.dp-course-hub-layout {
+    z-index: 0;
+}
+
+/* ==================== Admin Dashboard ==================== */
+
+/* Header & top buttons */
+.dp-admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.dp-admin-heading {
+    font-size: 1.5rem;
+    margin: 0;
+    font-weight: 800;
+}
+
+.dp-admin-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.dp-lms-flash-notice {
+	position: sticky;
+	top: 32px;
+	z-index: 10;
+}
+
+/* Stat cards */
+.dp-stat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+/* View navigation tabs */
+.dp-view-nav {
+    display: flex;
+    gap: 4rem;
+    border-bottom: 2px solid #eee;
+    margin-bottom: 2rem;
+    padding-left: 0.5rem;
+}
+
+.dp-view-trigger {
+    cursor: pointer;
+    padding: 1rem 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: -2px;
+    transition: 0.2s;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    color: #999;
+}
+
+/* Course card */
+.dp-course-card {
+    background: #fff;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.dp-course-card-header {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.dp-course-card-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.dp-course-card-title {
+    font-size: 1rem;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dp-course-card-meta {
+    font-size: 0.7rem;
+    color: #888;
+    white-space: nowrap;
+}
+
+.dp-course-card-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.7rem;
+    color: #666;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.dp-course-card-arrow {
+    font-size: 0.7rem;
+    color: #999;
+}
+
+/* Accordion grid */
+.dp-accordion-grid {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #f5f5f5;
+}
+
+/* Module row */
+.dp-module-row {
+    padding: 0.75rem;
+    background: #f9f9f9;
+    border-radius: 0.5rem;
+    margin-bottom: 0.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+/* Add module form */
+.dp-add-module-form {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    background: #f0f0f0;
+    padding: 1rem;
+    border-radius: 0.5rem;
+}
+
+.dp-add-module-input {
+    flex: 2 1 200px;
+    padding: 0.6rem;
+    border: 1px solid #ddd;
+    border-radius: 0.25rem;
+}
+
+.dp-add-module-select {
+    flex: 1 1 120px;
+    padding: 0.6rem;
+    border: 1px solid #ddd;
+    border-radius: 0.25rem;
+}
+
+/* Student row */
+.dp-student-row {
+    border-bottom: 1px solid #eee;
+    padding: 0.75rem 0;
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.dp-student-detail {
+    display: none;
+    padding: 1rem;
+    background: #fafafa;
+    margin-top: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #eee;
+}
+
+/* Grade form */
+.dp-grade-form {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+.dp-quiz-grade-row {
+	margin-bottom: 8px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.dp-quiz-grade-title {
+	flex: 1;
+}
+
+.dp-quiz-grade-input {
+	width: 70px;
+	padding: 4px;
+}
+
+.dp-quiz-grade-set {
+	padding: 4px 12px;
+}
+
+/* Enroll student form */
+.dp-enroll-form {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    background: #f0f7ff;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #d0e4ff;
+}
+
+.dp-enroll-select {
+    flex: 1 1 250px;
+    padding: 0.6rem;
+    border: 1px solid #b8d5ff;
+    border-radius: 0.25rem;
+}
+
+.dp-enroll-submit {
+    flex: 1 1 100px;
+    padding: 0.6rem;
+    white-space: nowrap;
+}
+
+/* ==================== Edit Course ==================== */
+
+/* Top navigation (already shared with dashboard) */
+
+/* Accent text helper */
+.dp-accent-text {
+    color: var(--dp-accent);
+}
+
+/* Course settings form */
+.dp-course-settings {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    margin-bottom: 2.5rem;
+}
+
+.dp-course-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2.5rem;
+}
+
+.dp-course-edit-label {
+    font-weight: 700;
+    display: block;
+    margin-top: 1.5rem;
+}
+
+.dp-course-edit-label:first-child {
+    margin-top: 0;
+}
+
+.dp-course-edit-input {
+    width: 100%;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 0.25rem;
+}
+
+.dp-course-edit-textarea {
+    width: 100%;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 0.25rem;
+}
+
+.dp-course-edit-hint {
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 4px;
+}
+
+.dp-course-edit-slug-hint {
+    font-size: 0.7rem;
+    color: #888;
+    margin-top: 0.35rem;
+}
+
+/* Save / Cancel buttons row */
+.dp-course-edit-actions {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 1rem;
+}
+
+/* Curriculum section */
+.dp-curriculum-wrap {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+
+.dp-curriculum-heading {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem 0;
+}
+
+.dp-curriculum-subtitle {
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 2rem;
+}
+
+/* Module row in curriculum list */
+.dp-curriculum-module-row {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: #fdfdfd;
+    border: 1px solid #eee;
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    gap: 1.5rem;
+}
+
+.dp-drag-handle {
+    cursor: move;
+    color: #ccc;
+}
+
+.dp-curriculum-module-icon {
+    font-size: 1.25rem;
+}
+
+.dp-curriculum-module-info {
+    flex: 1;
+}
+
+.dp-curriculum-module-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dp-curriculum-module-title {
+    font-size: 1rem;
+}
+
+.dp-curriculum-module-type {
+    font-size: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 1rem;
+    background: #ddd;
+    color: #333;
+    text-transform: uppercase;
+}
+
+.dp-curriculum-module-slug {
+    font-size: 0.7rem;
+    color: #999;
+    margin-top: 0.25rem;
+}
+
+.dp-curriculum-module-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dp-curriculum-module-edit {
+    font-size: 0.75rem;
+}
+
+.dp-curriculum-module-delete {
+    font-size: 0.75rem;
+    color: #d63638;
+}
+
+/* Add Module form */
+.dp-add-module-wrapper {
+    margin-top: 2rem;
+    border-top: 1px solid #eee;
+    padding-top: 2rem;
+}
+
+.dp-add-module-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.dp-add-module-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.dp-add-module-title-col {
+    flex: 2;
+    min-width: 300px;
+}
+
+.dp-add-module-type-col {
+    flex: 1;
+    min-width: 200px;
+}
+
+.dp-add-module-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.35rem;
+}
+
+.dp-add-module-input {
+    width: 100%;
+    padding: 0.6rem;
+}
+
+.dp-add-module-select {
+    width: 100%;
+    padding: 0.6rem;
+}
+
+/* Footer */
+.dp-admin-footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-size: 0.7rem;
+    color: #bbb;
+}
+
+/* ==================== Edit Module / Quiz Builder ==================== */
+
+/* Back buttons row (below heading) */
+.dp-module-back-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+/* Course breadcrumb text */
+.dp-course-breadcrumb {
+    margin: 0;
+    color: #666;
+}
+
+/* Two-column grid */
+.dp-module-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 2rem;
+}
+
+/* Left & Right panels */
+.dp-module-panel {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+
+/* Panel heading */
+.dp-panel-heading {
+    margin-top: 0;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 0.75rem;
+}
+
+/* Horizontal rule inside panel */
+.dp-panel-hr {
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 0.75rem;
+}
+
+/* Module form fields */
+.dp-module-form-label {
+    font-weight: 700;
+    display: block;
+    margin: 1.5rem 0 0.5rem;
+}
+
+.dp-module-form-input {
+    width: 100%;
+    padding: 0.75rem;
+}
+
+.dp-module-form-select {
+    width: 100%;
+    padding: 0.75rem;
+}
+
+.dp-module-form-textarea {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+/* PDF upload row */
+.dp-pdf-upload-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dp-pdf-upload-input {
+    flex: 1;
+    padding: 0.75rem;
+}
+
+/* Quiz mode info box */
+.dp-quiz-mode-info {
+    padding: 1.5rem;
+    background: #f0f7ff;
+    border-radius: 8px;
+    margin-top: 1.5rem;
+    border: 1px solid #d0e4ff;
+}
+
+.dp-quiz-mode-info strong {
+    color: #2271b1;
+}
+
+.dp-quiz-mode-info p {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+/* Save button row */
+.dp-module-save-row {
+    margin-top: 2.5rem;
+}
+
+.dp-module-save-btn {
+    width: 100%;
+}
+
+/* ==================== Quiz Builder ==================== */
+
+.dp-quiz-builder {
+    /* inherits .dp-module-panel */
+}
+
+.dp-question-card {
+    padding: 1.25rem;
+    background: #fdfdfd;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.dp-question-text {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.dp-question-type-badge {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    background: #eee;
+    border-radius: 1rem;
+    color: #666;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.dp-question-correct {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+}
+
+.dp-question-correct strong {
+    color: #00a32a;
+}
+
+.dp-question-edit-link {
+    position: absolute;
+    top: 1.25rem;
+    right: 3rem;
+    color: #666;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.dp-question-delete-link {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    color: #d63638;
+    text-decoration: none;
+}
+
+/* Add Question form */
+.dp-add-question-wrap {
+    padding: 1.5rem;
+    background: #f9f9f9;
+    border: 1px dashed #ccc;
+    border-radius: 8px;
+    margin-top: 1rem;
+}
+
+.dp-add-question-heading {
+    margin-top: 0;
+}
+
+.dp-add-question-hint {
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: -0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.dp-add-question-select {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.dp-options-label {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.dp-options-hint {
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+.dp-options-textarea {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.dp-answer-label {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.dp-answer-hint {
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+.dp-answer-input {
+    width: 100%;
+    margin-bottom: 1.5rem;
+}
+
+.dp-add-question-submit {
+    width: 100%;
+}
+
+/* ==================== Manage All, Students, Teachers, Categories, Import, Question Edit, Stats Dashboard, Single Lesson ==================== */
+
+/* Shared back-header (used by several admin pages) */
+.dp-back-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.dp-back-header h1 {
+    font-size: 1.5rem;
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Sortable table headers */
+.dp-sortable-th {
+    cursor: pointer;
+}
+
+.dp-sort-arrows {
+    font-size: 0.7rem;
+}
+
+/* Table utility */
+.dp-table {
+    margin-top: 20px;
+}
+
+/* Manage All – course table */
+.dp-course-table-actions a {
+    margin-right: 4px;
+    font-size: 0.75rem;
+}
+/* ======================================================
+   Manage Courses – better column balance + Actions on one line
+   ====================================================== */
+
+/* Use fixed layout so we control the widths */
+.dp-table.wp-list-table,
+table.wp-list-table.dp-table {
+    table-layout: fixed !important;
+    width: 100% !important;
+}
+
+/* Column proportions (adjust the % if needed) */
+.dp-table.wp-list-table th:nth-child(1),
+.dp-table.wp-list-table td:nth-child(1) { 
+    width: 32% !important;
+}
+
+.dp-table.wp-list-table th:nth-child(2),
+.dp-table.wp-list-table td:nth-child(2) {  
+    width: 12% !important;
+}
+
+.dp-table.wp-list-table th:nth-child(3),
+.dp-table.wp-list-table td:nth-child(3) { 
+    width: 12% !important;
+    text-align: center !important;
+}
+
+.dp-table.wp-list-table th:nth-child(4),
+.dp-table.wp-list-table td:nth-child(4) {  
+    width: 12% !important;
+    text-align: right !important;
+}
+
+.dp-table.wp-list-table th:nth-child(5),
+.dp-table.wp-list-table td:nth-child(5) {  
+    width: 32% !important;
+    white-space: nowrap !important;
+}
+
+/* Make the action buttons stay on one line and look tidy */
+.dp-course-table-actions {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+}
+
+.dp-course-table-actions a,
+.dp-course-table-actions .button,
+.dp-course-table-actions .dp-btn-outline {
+    margin: 0 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    font-size: 0.75rem !important;
+    padding: 4px 10px !important;
+    line-height: 1.4 !important;
+}
+
+/* Manage Students */
+.dp-enroll-form-wrap {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+}
+
+.dp-enroll-form-heading {
+    font-size: 1rem;
+    margin: 0 0 15px 0;
+}
+
+.dp-enroll-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.dp-enroll-form-col {
+    flex: 1;
+    min-width: 200px;
+}
+
+.dp-enroll-form-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.dp-enroll-form-select {
+    width: 100%;
+    padding: 8px;
+}
+
+.dp-enroll-form-submit {
+    padding: 8px 20px;
+}
+
+/* Student drill-down card */
+.dp-drilldown-row {
+    display: none;
+}
+
+.dp-drilldown-cell {
+    padding: 0;
+    background: transparent;
+}
+
+.dp-drilldown-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 10px 0;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+}
+
+.dp-drilldown-heading {
+    font-size: 1.1rem;
+    margin: 0 0 20px 0;
+}
+
+.dp-enrollment-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.dp-enrollment-info {
+    flex: 1;
+}
+
+.dp-enrollment-title {
+    font-size: 0.95rem;
+}
+
+.dp-enrollment-meta {
+    font-size: 0.7rem;
+    color: #888;
+    margin-top: 3px;
+}
+
+.dp-enrollment-stats {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+}
+
+.dp-enrollment-stat {
+    text-align: center;
+}
+
+.dp-enrollment-stat-label {
+    font-size: 0.65rem;
+    color: #888;
+    text-transform: uppercase;
+}
+
+.dp-enrollment-progress {
+    font-weight: 700;
+}
+
+.dp-enrollment-status {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.dp-enrollment-actions {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.dp-enrollment-actions form {
+    display: inline;
+}
+
+.dp-mini-btn {
+    font-size: 0.6rem;
+    padding: 3px 8px;
+}
+
+/* Audit sections */
+.dp-drilldown-section {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px dashed #ddd;
+}
+
+.dp-drilldown-section h4 {
+    font-size: 0.9rem;
+    margin: 0 0 10px 0;
+}
+
+.dp-audit-row {
+    font-size: 0.8rem;
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.dp-audit-date {
+    color: #888;
+}
+
+.dp-deletion-badge {
+    background: #fdecea;
+    color: #c0392b;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+/* Manage Categories */
+.dp-category-form-row {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.dp-category-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.dp-category-input {
+    width: 100%;
+}
+
+.dp-category-select {
+    width: 100%;
+}
+
+/* Question Edit */
+.dp-question-edit-wrap {
+    max-width: 800px;
+    background: #fff;
+    padding: 2.5rem;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+}
+
+/* Stats Dashboard */
+.dp-analytics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.dp-analytics-table-wrap {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.dp-analytics-th {
+    font-weight: 700;
+    padding: 1.25rem;
+}
+
+.dp-analytics-td {
+    padding: 1.25rem;
+}
+
+.dp-analytics-progress-bar-bg {
+    width: 100%;
+    background: #eee;
+    border-radius: 10px;
+    height: 8px;
+}
+
+.dp-analytics-progress-bar-fill {
+    height: 8px;
+    border-radius: 10px;
+    width: var(--dp-progress, 0%);
+}
+
+.dp-analytics-status {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    background: #f0f0f0;
+}
+/* Core element enhancements for the module builder grid space */
+.dp-quiz-questions-margin { margin-bottom: 2.5rem; }
+.dp-empty-quiz-notice { font-style: italic; color: #999; text-align: center; padding: 2rem; }
+.dp-question-action-links { margin-top: 0.75rem; display: flex; gap: 10px; }
+.dp-nav-tab-spacer { margin-bottom: 2rem; }
+.dp-analytics-heading { font-weight: 800; color: var(--dp-accent); } /* Controlled via centralized plugin identity CSS rules */
+.dp-text-right { text-align: right; }
+.dp-text-semibold { font-weight: 600; }
+.dp-text-muted { color: #666; }
+.dp-empty-table-notice { text-align: center; padding: 3rem; color: #999; }
+.dp-btn-small-text { font-size: 11px; padding: 4px 10px; }
+.dp-progress-percentage-text { font-size: 10px; }
+/**
+ * -----------------------------------------------------------------------------
+ * DiviPower Framework – High Specificity WordPress Layout Overrides - ALL NEED TO BE IGNORED - USE ONLY ORIGINAL STYLES ABOVE.  BELOW IS NOT OFFICIAL OR USED!!!
+ * -----------------------------------------------------------------------------
+ */
+
+/* Force premium button blocks to structure correctly inside the navigation bar */
+.dp-lms-admin-wrap .dp-lms-action-header-row .dp-btn {
+	display: inline-block;
+	padding: 10px 18px;
+	margin: 0 8px 8px 0;
+	border-radius: 6px;
+	font-weight: 600;
+	font-size: 13px;
+	line-height: 1.4;
+	text-decoration: none;
+	text-align: center;
+	cursor: pointer;
+	box-sizing: border-box;
+	transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+
+/* Primary Action Buttons utilizing the Divi 5 SafeColor variable system */
+.dp-lms-admin-wrap .dp-lms-action-header-row .dp-btn-primary {
+	background-color: var(--dp-accent-color) !important;
+	color: var(--dp-contrast-text) !important;
+	border: 1px solid var(--dp-accent-color) !important;
+}
+
+/* Secondary Action Buttons styling */
+.dp-lms-admin-wrap .dp-lms-action-header-row .dp-btn-secondary {
+	background-color: #f6f7f7 !important;
+	color: #1d2327 !important;
+	border: 1px solid #c3c4c7 !important;
+}
+
+.dp-lms-admin-wrap .dp-lms-action-header-row .dp-btn-secondary:hover {
+	background-color: #f0f0f1 !important;
+	border-color: #8c8f94 !important;
+	color: #1d2327 !important;
+}
+
+/* Danger/Destructive Action Buttons styling */
+.dp-lms-admin-wrap .dp-lms-action-header-row .dp-btn-danger {
+	background-color: #b32d2e !important;
+	color: #ffffff !important;
+	border: 1px solid #b32d2e !important;
+}
+
+/* Horizontal spacing for the navigation wrapper */
+.dp-lms-admin-wrap .dp-lms-action-header-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin-top: 15px;
+	margin-bottom: 30px;
+}
+
+/* Sub-Tab Filter Navigation Overrides */
+.dp-lms-admin-wrap .dp-lms-tab-navigation {
+	display: flex;
+	border-bottom: 1px solid #d0d4d9;
+	margin-top: 30px;
+	margin-bottom: 20px;
+}
+
+.dp-lms-admin-wrap .dp-lms-tab-navigation .dp-tab-item {
+	padding: 10px 16px;
+	margin-right: 4px;
+	text-decoration: none;
+	font-weight: 600;
+	font-size: 13px;
+	color: #646970;
+	border-radius: 6px 6px 0 0;
+	border: 1px solid transparent;
+	border-bottom: none;
+	transition: all 0.15s ease-in-out;
+}
+
+.dp-lms-admin-wrap .dp-lms-tab-navigation .dp-tab-item.active {
+	color: var(--dp-accent-color);
+	background-color: #ffffff;
+	border-color: #d0d4d9;
+	margin-bottom: -1px;
+}
+/* Align stats card inner elements vertically and center values */
+.dp-lms-admin-wrap .dp-stat-cards .dp-stat-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 24px;
+}
+
+/* Format block spaces below label text elements */
+.dp-lms-admin-wrap .dp-stat-cards .dp-stat-card .dp-stat-label {
+	display: block;
+	margin-bottom: 12px;
+	font-weight: 600;
+}
+
+/* Magnify the display values centered underneath */
+.dp-lms-admin-wrap .dp-stat-cards .dp-stat-card .dp-stat-value {
+	display: block;
+	font-size: 32px;
+	font-weight: 800;
+	line-height: 1.1;
+}
+/**
+ * Universal Table Presentation Framework Refinements
+ * Eradicates sharp angles, cleans bulky actions button rows, guarantees total visual symmetry.
+ */
+.dp-lms-admin-wrap table.wp-list-table,
+.dp-lms-admin-wrap table.widefat {
+	border-collapse: separate !important;
+	border-spacing: 0 !important;
+	border: 1px solid rgba(0, 0, 0, 0.06) !important;
+	border-radius: 8px !important;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02) !important;
+	overflow: hidden !important;
+	margin-top: 15px !important;
+}
+
+.dp-lms-admin-wrap table.wp-list-table thead th {
+	background-color: rgba(0, 0, 0, 0.015) !important;
+	border-bottom: 2px solid rgba(0, 0, 0, 0.04) !important;
+	padding: 14px 16px !important;
+	font-weight: 600 !important;
+}
+
+.dp-lms-admin-wrap table.wp-list-table tbody td {
+	padding: 14px 16px !important;
+	vertical-align: middle !important;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.03) !important;
+}
+
+/* Transform bulky layout action item rows into clean pills */
+.dp-lms-admin-wrap .dp-mini-btn,
+.dp-lms-admin-wrap .dp-delete-btn,
+.dp-lms-admin-wrap .dp-btn-outline,
+.dp-lms-admin-wrap table .button,
+.dp-lms-admin-wrap table a[class*="btn"] {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	height: auto !important;
+	padding: 5px 14px !important;
+	font-size: 12px !important;
+	line-height: 1.4 !important;
+	font-weight: 500 !important;
+	border-radius: 20px !important; /* Perfect sleek pill form factor */
+	border: 1px solid var(--dp-accent-color, #7c162e) !important;
+	background: transparent !important;
+	color: var(--dp-accent-color, #7c162e) !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	transition: all 0.2s ease-in-out !important;
+	cursor: pointer !important;
+	text-decoration: none !important;
+}
+
+.dp-lms-admin-wrap .dp-mini-btn:hover,
+.dp-lms-admin-wrap .dp-btn-outline:hover,
+.dp-lms-admin-wrap table .button:hover {
+	background: var(--dp-accent-color, #7c162e) !important;
+	color: #ffffff !important;
+}
+/* ======================================================
+   Manage Categories – matrix layout
+   ====================================================== */
+
+.dp-manage-categories-matrix {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 2rem;
+}
+
+.dp-category-matrix-header {
+	display: grid;
+	grid-template-columns: 1fr 1fr auto;
+	gap: 15px;
+	padding: 0 12px 8px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #888;
+	border-bottom: 1px solid #eee;
+}
+
+.dp-category-matrix-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr auto;
+	gap: 15px;
+	align-items: center;
+	background: #fff;
+	border: 1px solid #eee;
+	border-radius: 10px;
+	padding: 12px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+	margin: 0;
+}
+
+.dp-category-matrix-row .dp-course-edit-input {
+	width: 100%;
+	margin: 0;
+}
+
+.dp-category-row-buttons {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.dp-category-row-buttons .dp-lms-button {
+	margin: 0;
+}
+
+/* Add New Category form (bottom section) */
+.dp-category-form-row {
+	background: #fff;
+	border: 1px solid #e5e5e5;
+	border-radius: 12px;
+	padding: 20px;
+	margin-top: 20px;
+}
+
+.dp-category-form-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr auto;
+	gap: 15px;
+	align-items: end;
+}
+.dp-course-card-header.js-dp-accordion-header,
+.dp-student-row.js-dp-student-row {
+	cursor: pointer;
+}
+
+.dp-student-row-meta {
+	color: #646970;
+}
+.dp-empty-notice {
+	font-style: italic;
+	color: #999;
+	padding: 10px 0;
+}
+.dp-view-content {
+	display: none;
+}
+
+.dp-view-content.is-open {
+	display: block;
+}
+
+.dp-course-edit-hint {
+	font-style: italic;
+	padding: 5px 0;
+}
+
+.dp-student-detail {
+	display: none;
+}
+.dp-lms-admin-wrap .dp-view-content {
+	display: none;
+}
+
+.dp-lms-admin-wrap .dp-view-content.is-open {
+	display: block;
+}
+.dp-question-edit-title {
+	color: var(--dp-accent, inherit);
+	font-weight: 800;
+	margin-bottom: 10px;
+}
+
+.dp-question-edit-nav {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 30px;
+}
+
+.dp-question-options.is-hidden {
+	display: none;
+}
+
+.dp-question-save {
+	width: 100%;
+}
+tr.dp-drilldown-row {
+	display: none;
+}
+
+tr.dp-drilldown-row.is-open {
+	display: table-row;
+    width: 100%;
+}
+
+.dp-student-workspace-append {
+	display: block;
+	width: 100%;
+	clear: both;
+}

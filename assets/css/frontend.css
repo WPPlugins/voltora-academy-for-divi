@@ -1,0 +1,1199 @@
+/* ==========================================================================
+   Voltora Academy Framework Layout Elements (SafeColor Compliant)
+   ========================================================================== */
+
+/* 1. Core Grid Parent Container Configuration */
+.dp_lms_course_catalog .dp-lms-marketplace-container,
+.dp-lms-marketplace-container {
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    padding: 2rem 1rem !important;
+    font-family: var(--et-builder-global-font-body, inherit) !important;
+}
+
+/* 2. Top Alignment Row For Dropdown Controls */
+.dp_lms_course_catalog .dp-lms-marketplace-filters,
+.dp-lms-marketplace-filters {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 1.5rem !important;
+    margin-bottom: 3rem !important;
+}
+
+.dp_lms_course_catalog .dp-lms-filter-select,
+.dp-lms-filter-select {
+    padding: 0.6rem 1.5rem !important;
+    border: 2px solid var(--dp-accent-color) !important;
+    border-radius: 20px !important;
+    background-color: #ffffff !important;
+    color: #1d2327 !important;
+    font-family: var(--et-builder-global-font-body, inherit) !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    min-width: 160px !important;
+    outline: none !important;
+}
+
+/* 3. Three-Column Grid Execution Frame */
+.dp_lms_course_catalog .dp-lms-courses-grid,
+.dp-lms-courses-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 2.5rem 2rem !important;
+    width: 100% !important;
+}
+
+@media screen and (max-width: 980px) {
+
+    .dp_lms_course_catalog .dp-lms-courses-grid,
+    .dp-lms-courses-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+@media screen and (max-width: 600px) {
+
+    .dp_lms_course_catalog .dp-lms-courses-grid,
+    .dp-lms-courses-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* 4. Individual Course Card Structural Card Blocks */
+.dp_lms_course_catalog .dp-lms-course-card,
+.dp-lms-course-card {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    text-align: center !important;
+    border: 1px solid var(--dp-accent-color) !important;
+    transition: transform 0.2s ease !important;
+}
+
+.dp_lms_course_catalog .dp-lms-course-card:hover,
+.dp-lms-course-card:hover {
+    transform: translateY(-4px) !important;
+}
+
+/* 5. Header Card Cap Presentation Block */
+.dp_lms_course_catalog .dp-lms-card-header,
+.dp-lms-card-header {
+    background-color: var(--dp-accent) !important;
+    padding: 2rem 1.5rem !important;
+    color: var(--dp-contrast-text) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 120px !important;
+}
+
+.dp_lms_course_catalog .dp-lms-card-header h3,
+.dp-lms-card-header h3 {
+    margin: 0 0 0.5rem 0 !important;
+    color: var(--dp-contrast-text) !important;
+    font-family: var(--et-builder-global-font-heading, inherit) !important;
+    font-size: 1.35rem !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+}
+
+.dp_lms_course_catalog .dp-lms-card-badge,
+.dp-lms-card-badge {
+    background: rgba(255, 255, 255, 0.2) !important;
+    padding: 0.25rem 1rem !important;
+    border-radius: 15px !important;
+    font-family: var(--et-builder-global-font-body, inherit) !important;
+    font-size: 0.8rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--dp-contrast-text) !important;
+}
+
+/* 6. Card Content Body Wrapper */
+.dp_lms_course_catalog .dp-lms-card-body,
+.dp-lms-card-body {
+    padding: 2rem 1.5rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-grow: 1 !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+.dp_lms_course_catalog .dp-lms-card-excerpt,
+.dp-lms-card-excerpt {
+    font-family: var(--et-builder-global-font-body, inherit) !important;
+    font-size: 0.95rem !important;
+    color: #4a5568 !important;
+    line-height: 1.6 !important;
+    margin: 0 0 1.5rem 0 !important;
+    min-height: 75px !important;
+}
+
+/* 7. Status Tag Container */
+.dp_lms_course_catalog .dp-lms-card-status-badge,
+.dp-lms-card-status-badge {
+    font-family: var(--et-builder-global-font-heading, inherit) !important;
+    font-size: 1.75rem !important;
+    font-weight: 700 !important;
+    color: var(--dp-accent) !important;
+    margin-bottom: 1.5rem !important;
+}
+
+/* 8. Action Execution Buttons */
+.dp_lms_course_catalog .dp-lms-card-action-btn,
+.dp-lms-card-action-btn {
+    display: inline-block !important;
+    padding: 0.65rem 2rem !important;
+    border-radius: 25px !important;
+    font-family: var(--et-builder-global-font-heading, inherit) !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    font-size: 1rem !important;
+    transition: all 0.2s ease !important;
+    width: auto !important;
+    min-width: 160px !important;
+    border: none !important;
+}
+
+.dp_lms_course_catalog .dp-lms-btn-enroll,
+.dp-lms-btn-enroll {
+    background-color: var(--dp-accent) !important;
+    color: var(--dp-contrast-text) !important;
+}
+
+.dp_lms_course_catalog .dp-lms-btn-completed,
+.dp-lms-btn-completed {
+    background-color: var(--dp-accent-color) !important;
+    color: var(--dp-contrast-text) !important;
+}
+
+.dp_lms_course_catalog .dp-lms-card-action-btn:hover,
+.dp-lms-card-action-btn:hover {
+    opacity: 0.85 !important;
+}
+
+/* Catalog filter: must beat Divi/module display:!important */
+.dp-lms-courses-grid .dp-lms-course-card.dp-lms-card-is-hidden {
+	display: none !important;
+}
+
+/* ==========================================================================
+ UNIFIED COURSE HUB - SafeColor + WCAG 2.1 AA + Mobile Drawer 
+ ========================================================================== */
+
+
+.dp-lms-hub-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 3fr;
+    gap: 24px;
+    max-width: 70%;
+    margin: 60px auto;
+    padding: 20px 0;
+}
+
+/* ========== MAIN CONTENT CARD ========== */
+
+.dp-lms-main-content {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--dp-border-color, #eee);
+}
+
+/* Hero Banner */
+
+.dp-lms-course-hero-banner {
+    background-color: var(--dp-accent-color);
+    color: var(--dp-contrast-text);
+    padding: 32px 40px;
+    border-radius: 16px;
+    margin-bottom: 28px;
+}
+
+.dp-lms-public-description-card {
+    font-size: 0.7rem !important;
+    color: #333 !important;
+    font-weight: 600 !important;
+}
+
+.dp-lms-main-cta-button {
+    display: inline-block !important;
+    padding: 0.65rem 2rem !important;
+    background-color: var(--dp-accent-color);
+    color: var(--dp-contrast-text);
+    border-radius: 25px !important;
+    font-family: var(--et-builder-global-font-heading, inherit) !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    font-size: 1rem !important;
+    transition: all 0.2s ease !important;
+    width: auto !important;
+    min-width: 160px !important;
+    border: none !important;
+}
+
+/* ===== TEACHER & STUDENT VIEW STUDENT HORIZONTAL PROGRESS BAR ===== */
+
+.dp-lms-student-progress-list {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    padding: 8px 14px !important;
+}
+
+.dp-lms-hero-progress-bar {
+    height: 6px !important;
+    background-color: var(--dp-accent-color) !important;
+    border-radius: 3px !important;
+    flex-grow: 1 !important;
+    width: 100%;
+}
+
+.dp-lms-progress-pct {
+    font-size: 0.7rem !important;
+    color: #666 !important;
+    font-weight: 600 !important;
+}
+
+/* ========== CURRICULUM ROWS + TEACHER BUTTONS ========== */
+
+.dp-lms-curriculum-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--dp-border-color, #eaeaea);
+}
+
+.dp-lms-module-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.dp-lms-action-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--dp-accent-color);
+    color: var(--dp-accent-color);
+    transition: all 0.2s ease;
+    background: transparent;
+}
+
+.dp-lms-action-link:hover {
+    background-color: var(--dp-accent-color);
+    color: var(--dp-contrast-text);
+}
+
+/* ========== SIDEBAR ========== */
+
+.dp-lms-sidebar-widget {
+    background: #fff;
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--dp-border-color, #eee);
+    margin-bottom: 24px;
+}
+
+.dp-lms-hero-progress-fill {
+	width: var(--dp-progress, 0%);
+}
+
+/* ========== SKIP LINK (WCAG 2.1 AA) ========== */
+
+.dp-lms-skip-link {
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    z-index: 999999;
+}
+
+.dp-lms-skip-link:focus {
+    left: 10px;
+    top: 10px;
+    width: auto;
+    height: auto;
+    padding: 12px 20px;
+    background: var(--dp-accent-color);
+    color: var(--dp-contrast-text);
+    font-weight: 700;
+    border-radius: 6px;
+    text-decoration: none;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2);
+}
+
+/* ========== VISIBLE FOCUS INDICATORS (WCAG 2.1 AA) ========== */
+
+.dp-lms-hub-layout a:focus-visible,
+.dp-lms-hub-layout button:focus-visible,
+.dp-lms-hub-layout input:focus-visible,
+.dp-lms-hub-layout select:focus-visible {
+    outline: 3px solid var(--dp-accent-color) !important;
+    outline-offset: 2px;
+}
+
+/* ========== MOBILE SLIDE-OUT SIDEBAR (WCAG + UX) ========== */
+
+.dp-lms-sidebar-toggle {
+    display: none;
+    width: 100%;
+    background: var(--dp-accent-color);
+    color: var(--dp-contrast-text);
+    border: none;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.dp-lms-widget-next .dp-lms-next-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    color: inherit;
+    padding: 8px 0;
+    transition: color 0.2s ease;
+}
+
+.dp-lms-widget-next .dp-lms-next-link:hover {
+    color: var(--dp-accent-color, #2b87da);
+}
+
+.dp-lms-widget-next .dp-lms-next-title {
+    margin: 0;
+    font-weight: 600;
+}
+
+.dp-lms-widget-next .dp-lms-next-arrow {
+    font-size: 1.4rem;
+    line-height: 1;
+    margin-left: 10px;
+}
+
+.dp-lms-widget-next .dp-lms-next-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    color: inherit;
+    padding: 8px 0;
+    transition: color 0.2s ease;
+}
+
+.dp-lms-widget-next .dp-lms-next-link:hover {
+    color: var(--dp-accent-color, #2b87da);
+}
+
+.dp-lms-widget-next .dp-lms-next-title {
+    margin: 0;
+    font-weight: 600;
+}
+
+.dp-lms-widget-next .dp-lms-next-arrow {
+    font-size: 1.4rem;
+    line-height: 1;
+    margin-left: 10px;
+}
+
+/* ========================================================================== 
+ Course Hub Mobile Sidebar 
+ ========================================================================== */
+
+/* === Mobile Toggle Button === */
+
+.dp-lms-sidebar-toggle {
+    display: none;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto 20px;
+    padding: 14px 24px;
+    background: var(--dp-accent-color, #2b87da);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.dp-lms-sidebar-toggle:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.dp-lms-sidebar-toggle:active {
+    transform: scale(0.985);
+}
+
+/* Show toggle only on mobile */
+
+@media (max-width: 900px) {
+    .dp-lms-sidebar-toggle {
+        display: flex;
+    }
+}
+
+/* === Sidebar Overlay === */
+
+.dp-lms-sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.dp-lms-sidebar-overlay.open {
+    display: block;
+    opacity: 1;
+}
+
+/* === Sidebar Drawer Behavior === */
+
+/* ========================================================================== 
+ Normalized core layout references for fully responsive devices 
+ ========================================================================== */
+
+/* Layout Transition Handling */
+
+.dp-lms-hub-layout .dp-lms-sidebar {
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: transform;
+}
+
+@media (max-width: 900px) {
+    .dp-lms-hub-layout {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+
+    /* Drawer only for views that render .dp-lms-sidebar-toggle (student/teacher) */
+    .dp-lms-student-dashboard .dp-lms-sidebar,
+    .dp-lms-teacher-dashboard .dp-lms-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 300px !important;
+        max-width: 85vw !important;
+        height: 100vh !important;
+        z-index: 1000 !important;
+        background: #ffffff !important;
+        box-shadow: 4px 0 25px rgba(0, 0, 0, 0.18) !important;
+        padding: 30px 24px !important;
+        overflow-y: auto !important;
+        transform: translateX(-100%) !important;
+        border-radius: 0 16px 16px 0 !important;
+    }
+
+    .dp-lms-student-dashboard .dp-lms-sidebar.open,
+    .dp-lms-teacher-dashboard .dp-lms-sidebar.open {
+        transform: translateX(0) !important;
+    }
+}
+
+/* === Refined Mobile Sidebar Content === */
+
+@media (max-width: 900px) {
+    .dp-lms-sidebar-widget {
+        margin-bottom: 28px;
+        padding: 24px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .dp-lms-sidebar-widget h3 {
+        font-size: 1.05rem;
+        margin-bottom: 16px;
+    }
+}
+
+/* === Accessibility & Polish === */
+
+.dp-lms-sidebar-toggle:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px rgba(43, 135, 218, 0.4);
+}
+
+.dp-lms-sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: #ccc #f8f8f8;
+}
+
+.dp-lms-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dp-lms-sidebar::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+    border-radius: 20px;
+}
+
+/* =============================================
+   VOLTORA REGISTRATION – SafeColor Engine Compliant Fully dynamic
+   ============================================= */
+
+.dp-lms-register-card {
+    background: var(--et-builder-global-background-color, #ffffff) !important;
+    border: 1px solid var(--dp-accent-color, #2b87da) !important;
+    border-radius: 24px !important;
+    padding: 48px 40px !important;
+    max-width: 460px !important;
+    width: 100% !important;                    /* ← Important for Divi */
+    display: block !important;
+    
+/* Correct centering + proper top/bottom spacing */
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-top: 60px !important;
+    margin-bottom: 60px !important;
+    
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+    text-align: center !important;
+    font-family: var(--et-builder-global-font-body, inherit) !important;
+}
+
+.dp-lms-register-title {
+    color: var(--dp-accent-color, #2b87da) !important;
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    margin-bottom: 8px !important;
+    text-transform: uppercase !important;
+    font-family: var(--et-builder-global-font-heading, inherit) !important;
+}
+
+.dp-lms-register-subtitle {
+    font-size: 15px !important;
+    margin-bottom: 32px !important;
+    opacity: 0.85 !important;
+}
+
+.dp-lms-register-form input {
+    width: 100% !important;
+    background: var(--et-builder-global-background-color, #f8f9fa) !important;
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 16px !important;
+    color: var(--dp-text-color, var(--dp-body-text, #1d2327)) !important;
+    font-size: 16px !important;
+    transition: all 0.3s ease !important;
+    font-family: var(--et-builder-global-font-body, inherit) !important;
+}
+
+.dp-lms-register-form input:focus {
+    border-color: var(--dp-accent-color, #2b87da) !important;
+    box-shadow: 0 0 0 4px rgba(43, 135, 218, 0.15) !important;
+    outline: none !important;
+}
+
+.dp-lms-register-button {
+    width: 100% !important;
+    background: var(--dp-accent, var(--dp-accent-color, #2b87da)) !important;
+    color: var(--dp-contrast-text, #ffffff) !important;
+    border: none !important;
+    border-radius: 9999px !important;
+    padding: 18px !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    margin-top: 8px !important;
+    font-family: var(--et-builder-global-font-heading, inherit) !important;
+}
+
+.dp-lms-register-button:hover {
+    transform: translateY(-2px) !important;
+    filter: brightness(1.08) !important;
+}
+
+.dp-lms-register-button:disabled {
+    opacity: 0.7 !important;
+    cursor: not-allowed !important;
+}
+
+.dp-lms-register-login-link {
+    margin-top: 24px !important;
+    font-size: 14px !important;
+}
+
+.dp-lms-register-login-link a {
+    text-decoration: none !important;
+    font-weight: 600 !important;
+}
+
+.dp-lms-register-login-link a:hover {
+    text-decoration: underline !important;
+}
+
+.dp-lms-auth-form-wrapper {
+	display: none;
+}
+
+.dp-lms-auth-form-wrapper.is-active {
+	display: block;
+}
+/* Consent wrapper – SafeColor Engine compliant */
+.dp-lms-consent-wrapper {
+    margin: 20px auto 12px auto !important;
+    padding: 0 4px !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    text-align: left !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.dp-lms-consent-wrapper input[type="checkbox"] {
+    margin: 4px 0 0 0 !important;
+    width: auto !important;
+    flex-shrink: 0 !important;
+    accent-color: var(--dp-accent-color, #2b87da) !important;
+    color: var(--dp-contrast-text, #1d2327) !important;
+}
+
+.dp-lms-consent-wrapper label {
+    cursor: pointer !important;
+    flex: 1 !important;
+}
+
+/* Status messages (explicitly allowed) */
+.dp-lms-register-error {
+    color: #ff4d4d !important;
+    margin-top: 12px !important;
+    font-size: 14px !important;
+}
+
+.dp-lms-register-success {
+    color: #00cc66 !important;
+    margin-top: 12px !important;
+    font-size: 14px !important;
+}
+/* ==========================================================================
+   AUTH TABS (Login / Register) - Clean & Elegant
+   ========================================================================== */
+.dp-lms-auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-top: 8px; 
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.dp-lms-auth-tab {
+    flex: 1;
+    padding: 12px 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.dp-lms-auth-tab:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.dp-lms-auth-tab.active {
+    background: #ffffff;
+    border-color: var(--dp-accent-color, #2b87da);
+    color: var(--dp-accent, #2b87da);
+    box-shadow: 0 -3px 0 var(--dp-accent-color, #2b87da) inset;
+    position: relative;
+    z-index: 2;
+}
+
+.dp-lms-auth-tab:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(43, 135, 218, 0.15);
+}
+
+/* Form wrapper spacing */
+.dp-lms-auth-form-wrapper {
+    padding-top: 4px;
+}
+
+/* ==================== Student Portal ==================== */
+
+/* Outer shell: always full width of the content column, never a side-by-side row with the welcome */
+.dp-lms-portal-wrapper {
+    display: block !important;
+    width: 100% !important;
+    max-width: 1100px;
+    margin: 48px auto 40px auto;
+    padding-top: 24px;
+    box-sizing: border-box;
+    clear: both;
+}
+
+.dp-lms-portal-welcome-banner,
+.dp-lms-portal-metrics-grid {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Layout: sidebar + main only */
+.dp-lms-portal-layout {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 30px;
+    width: 100%;
+    max-width: 100%;
+    margin: 20px 0 0 0;
+    align-items: flex-start;
+    box-sizing: border-box;
+}
+
+.dp-lms-portal-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    position: sticky;
+    top: 20px;
+    margin-bottom: 20px;
+}
+
+.dp-lms-portal-main {
+    flex: 1;
+    min-width: 0;
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.dp-lms-portal-main-inner {
+    display: grid;
+    gap: 12px;
+}
+
+/* Welcome heading */
+
+.dp-lms-welcome-heading {
+    text-align: center !important;
+    color: #333;
+    font-size: 2rem;
+    margin: 30px auto 40px auto !important;
+    display: block !important;
+}
+
+.dp-lms-welcome-heading h2 {
+    font-size: 2rem !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    margin: 0 auto !important;
+}
+
+.dp-lms-portal-footer-spacer,
+.dp-portal-footer-spacer {
+    padding-bottom: 60px !important;
+    width: 100% !important;
+    display: block !important;
+    clear: both !important;
+}
+
+/* Sidebar sections */
+.dp-lms-sidebar-heading {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
+    font-weight: 700;
+    display: block !important;
+}
+
+.dp-lms-nav-group {
+    margin-top: 32px !important;
+    display: block !important;
+    width: 100% !important;
+}
+
+.dp-lms-nav-group:first-child {
+    margin-top: 0 !important;
+}
+
+.dp-lms-sidebar-heading-space {
+    margin-top: 15px !important;
+}
+
+.dp-lms-sidebar-link {
+    display: block;
+    padding: 3px 0;
+    color: #555;
+    text-decoration: none;
+    font-size: 0.8rem;
+}
+
+.dp-lms-sidebar-link-completed {
+    color: #888;
+}
+
+.dp-lms-sidebar-no-data {
+    font-size: 0.75rem;
+    color: #999;
+    margin: 0;
+}
+
+.dp-empty-item {
+    font-size: 0.75rem;
+    color: #999;
+    margin: 0;
+}
+
+/* My Data links */
+.dp-lms-my-data-link {
+    display: block;
+    padding: 2px 0;
+    color: #666;
+    text-decoration: none;
+    font-size: 0.8rem;
+}
+
+.dp-lms-deletion-link {
+    display: block;
+    padding: 2px 0;
+    color: #c0392b;
+    text-decoration: none;
+    font-size: 0.8rem;
+}
+
+/* Teacher courses heading */
+.dp-lms-teacher-courses-heading {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.dp-lms-teacher-courses-wrap {
+    max-width: 900px;
+    margin: 0 auto 40px;
+}
+
+/* Universal Student Progress Counters */
+.dp-lms-student-progress-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    padding: 8px 14px !important;
+}
+
+.dp-lms-tudent-progress-wrapper {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-top: 6px !important;
+}
+
+.dp-lms-student-progress-bar {
+    height: 6px !important;
+    background-color: var(--dp-accent, #7cda24) !important;
+    border-radius: 3px !important;
+    flex-grow: 1 !important;
+    width: 100%;
+}
+
+.dp-lms-progress-txt {
+    font-size: 0.7rem !important;
+    color: #666 !important;
+    font-weight: 600 !important;
+}
+
+.dp-lms-teacher-course-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 25px;
+    margin-bottom: 12px;
+    border: 1px solid #eee;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dp-lms-teacher-course-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dp-lms-teacher-course-cat {
+    display: inline-block;
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-right: 8px;
+    background: var(--dp-accent);
+}
+
+.dp-lms-teacher-course-title {
+    font-size: 0.95rem;
+}
+
+.dp-lms-teacher-course-students {
+    font-size: 0.75rem;
+    color: #888;
+    margin-left: 10px;
+}
+
+.dp-lms-teacher-course-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.dp-lms-teacher-edit-btn {
+    display: inline-block;
+    padding: 6px 16px;
+    background: #f0f0f0;
+    color: #555;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.dp-lms-teacher-view-btn {
+    display: inline-block;
+    padding: 6px 16px;
+    color: #fff;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--dp-accent);
+}
+
+/* My Courses section */
+.dp-lms-my-courses-heading {
+    margin-top: 0;
+    color: #333;
+}
+
+.dp-lms-my-courses-card {
+    padding: 15px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+}
+
+.dp-lms-my-courses-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.dp-lms-my-courses-title {
+    font-size: 0.9rem;
+}
+
+.dp-lms-my-courses-completed {
+    font-size: 0.7rem;
+    color: #27ae60;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.dp-lms-my-courses-next {
+    font-size: 0.7rem;
+    color: #888;
+    margin-left: 8px;
+}
+
+.dp-lms-my-courses-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.dp-lms-my-courses-pct {
+    font-size: 0.7rem;
+    color: #888;
+    text-align: right;
+}
+
+.dp-lms-my-courses-bar-bg {
+    background: #f0f0f0;
+    width: 80px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.dp-lms-my-courses-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--dp-accent);
+}
+
+.dp-lms-my-courses-resume-btn {
+    background: var(--dp-accent);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.dp-lms-portal-inline-curriculum-sheet {
+    list-style: none !important;
+    padding: 0;
+    margin: 0;
+}
+
+.dp-lms-my-courses-module-done,
+.dp-lms-my-courses-module-undone {
+    list-style: none !important;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    font-size: 0.7rem;
+    padding: 2px 0;
+}
+
+.dp-lms-my-courses-module-done .dp-lms-module-checkbox,
+.dp-lms-my-courses-module-undone .dp-lms-module-checkbox {
+    margin-right: 8px;
+    display: inline-block;
+    vertical-align: middle;
+    line-height: 1;
+}
+.dp-lms-my-courses-next {
+	display: block;
+	margin-top: 4px;
+}
+
+.dp-lms-my-courses-bar-fill {
+	width: var(--dp-progress, 0%);
+}
+
+.dp-lms-portal-login-footer {
+	margin-top: 20px;
+	font-size: 0.9rem;
+	text-align: center;
+}
+/* ==========================================================================
+   PORTAL MOBILE DRAWER — Collapsed sidebar like Course Hub (Corrected)
+   ========================================================================== */
+@media (max-width: 900px) {
+    .dp-lms-portal-layout {
+        flex-direction: column;
+        gap: 0;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .dp-lms-sidebar-toggle {
+        display: flex !important;
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto 20px;
+    }
+
+    .dp-lms-portal-sidebar {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        width: 280px;
+        max-width: 85vw;
+        height: 100vh;
+        z-index: 1000;
+        background: #ffffff;
+        box-shadow: 4px 0 25px rgba(0, 0, 0, 0.18);
+        padding: 24px 20px;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+        border-radius: 0 16px 16px 0;
+        margin: 0 !important;
+    }
+
+    .dp-lms-portal-sidebar.open {
+        transform: translateX(0) !important;
+    }
+
+    .dp-lms-portal-main {
+        width: 100% !important;
+        padding: 20px 16px;
+        margin: 0;
+    }
+}
+
+/* ===== Force-loaded Course Hub guest CTA + curriculum header ===== */
+.dp-lms-cta-enrollment-action-wrapper {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 0.75rem !important;
+}
+
+.dp-lms-curriculum-header-lock {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    margin-bottom: 1rem !important;
+}
+
+.dp-lms-curriculum-header-lock h3 {
+    margin: 0 !important;
+}

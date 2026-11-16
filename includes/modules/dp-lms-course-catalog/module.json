@@ -1,0 +1,45 @@
+{
+  "name": "dp/lms-course-catalog",
+  "title": "Voltora Course Catalog",
+  "titles": "Voltora Course Catalogs",
+  "category": "module",
+  "moduleClassName": "dp-lms-course-catalog",
+  "moduleOrderClassName": "dp_lms_course_catalog",
+  "attributes": {
+    "module": {
+      "type": "object",
+      "selector": "{{selector}}",
+      "default": {
+        "meta": {
+          "adminLabel": {
+            "desktop": {
+              "value": "Voltora Course Catalog"
+            }
+          }
+        }
+      },
+      "settings": {
+        "meta": {
+          "adminLabel": {}
+        },
+        "decoration": {
+          "layout": {},
+          "background": {},
+          "sizing": {},
+          "spacing": {},
+          "border": {},
+          "boxShadow": {},
+          "overflow": {},
+          "disabledOn": {},
+          "position": {},
+          "zIndex": {}
+        }
+      }
+    }
+  },
+  "settings": {
+    "content": "auto",
+    "design": "auto",
+    "advanced": "auto"
+  }
+}
