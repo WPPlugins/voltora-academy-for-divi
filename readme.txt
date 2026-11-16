@@ -3,8 +3,8 @@ Contributors: divipowertools
 Tags: lms, courses, education, divi, learning
 Requires at least: 7.0
 Tested up to: 7.1
-Requires PHP: 8.0
-Stable tag: 1.0.0
+Requires PHP: 7.4
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,12 @@ Delete (not just Deactivate) runs uninstall and removes this plugin's custom dat
 
 == Changelog ==
 
+= 1.0.1 =
+* Requires Divi 5 (theme or Divi Builder plugin); shows a notice instead of loading on Divi 4.
+* Fixed: quiz questions saved without answer options.
+* Improved: proper error codes and safer admin checks.
+* Removed unused files.
+
 = 1.0.0 =
 * Initial public release
 * Courses, lessons, quizzes, progress, catalog, and portal
@@ -110,6 +116,9 @@ Delete (not just Deactivate) runs uninstall and removes this plugin's custom dat
 * Repository and service architecture
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Requires Divi 5. Fixes quiz questions saved without answer options.
 
 = 1.0.0 =
 Initial public release.

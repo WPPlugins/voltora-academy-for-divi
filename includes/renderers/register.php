@@ -64,6 +64,10 @@ class Voltora_Register_Renderer {
 
 				<form id="dp-lms-login-ajax-form" class="dp-lms-register-form" method="post">
 					<?php wp_nonce_field( 'voltora_login_action', 'voltora_login_nonce' ); ?>
+					<?php
+					// Extra hidden login fields from extensions. Free login never enrolls (see process_login_ajax()).
+					do_action( 'dp_lms_register_login_form_fields', $auto_enroll );
+					?>
 
 					<div class="voltora-form-row-group">
 						<input type="text" name="log" placeholder="<?php esc_attr_e( 'Username or Email', 'voltora-academy-for-divi' ); ?>" required autocomplete="username">
@@ -73,7 +77,7 @@ class Voltora_Register_Renderer {
 					</div>
 
 					<div class="voltora-form-submission-track">
-						<button type="submit" class="dp-lms-register-button">Log In</button>
+						<button type="submit" class="dp-lms-register-button"><?php esc_html_e( 'Log In', 'voltora-academy-for-divi' ); ?></button>
 					</div>
 				</form>
 			</div>
@@ -97,33 +101,37 @@ class Voltora_Register_Renderer {
 					if ( $redirect_to ) :
 						?>
 						<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>"><?php endif; ?>
+					<?php
+					// Extra hidden register fields from extensions.
+					do_action( 'dp_lms_register_form_fields', $auto_enroll );
+					?>
 
 					<div class="voltora-form-row-group">
-						<input type="text" name="first_name" placeholder="First Name" required autocomplete="given-name">
+						<input type="text" name="first_name" placeholder="<?php esc_attr_e( 'First Name', 'voltora-academy-for-divi' ); ?>" required autocomplete="given-name">
 					</div>
 					<div class="voltora-form-row-group">
-						<input type="text" name="last_name" placeholder="Last Name" required autocomplete="family-name">
+						<input type="text" name="last_name" placeholder="<?php esc_attr_e( 'Last Name', 'voltora-academy-for-divi' ); ?>" required autocomplete="family-name">
 					</div>
 					<div class="voltora-form-row-group">
-						<input type="text" name="user_login" placeholder="Username" required autocomplete="username">
+						<input type="text" name="user_login" placeholder="<?php esc_attr_e( 'Username', 'voltora-academy-for-divi' ); ?>" required autocomplete="username">
 					</div>
 					<div class="voltora-form-row-group">
-						<input type="email" name="user_email" placeholder="Email Address" required autocomplete="email">
+						<input type="email" name="user_email" placeholder="<?php esc_attr_e( 'Email Address', 'voltora-academy-for-divi' ); ?>" required autocomplete="email">
 					</div>
 					<div class="voltora-form-row-group">
-						<input type="password" name="user_pass" placeholder="Password" required autocomplete="new-password">
+						<input type="password" name="user_pass" placeholder="<?php esc_attr_e( 'Password', 'voltora-academy-for-divi' ); ?>" required autocomplete="new-password">
 					</div>
 					<div class="voltora-form-row-group">
-						<input type="password" name="user_pass_confirm" placeholder="Confirm Password" required autocomplete="new-password">
+						<input type="password" name="user_pass_confirm" placeholder="<?php esc_attr_e( 'Confirm Password', 'voltora-academy-for-divi' ); ?>" required autocomplete="new-password">
 					</div>
 
 					<div class="dp-lms-consent-wrapper">
 						<input type="checkbox" id="dp_lms_consent" name="dp_lms_consent" value="1" required>
-						<label for="dp_lms_consent">I consent to the collection and retention of my educational records.</label>
+						<label for="dp_lms_consent"><?php esc_html_e( 'I consent to the collection and retention of my educational records.', 'voltora-academy-for-divi' ); ?></label>
 					</div>
 
 					<div class="voltora-form-submission-track">
-						<button type="submit" class="dp-lms-register-button">Register Account</button>
+						<button type="submit" class="dp-lms-register-button"><?php esc_html_e( 'Register Account', 'voltora-academy-for-divi' ); ?></button>
 					</div>
 				</form>
 			</div>
@@ -182,6 +190,12 @@ class Voltora_Register_Renderer {
 			$errors[] = __( 'Passwords do not match.', 'voltora-academy-for-divi' );
 		}
 
+		// Consent checkbox (the form marks it required; enforce it on the server too).
+		$consent = isset( $_POST['dp_lms_consent'] ) ? sanitize_text_field( wp_unslash( $_POST['dp_lms_consent'] ) ) : '';
+		if ( '1' !== $consent ) {
+			$errors[] = __( 'Please tick the consent box to register.', 'voltora-academy-for-divi' );
+		}
+
 		// Check for existing user.
 		if ( username_exists( $user_login ) ) {
 			$errors[] = __( 'Username already exists.', 'voltora-academy-for-divi' );
@@ -215,9 +229,12 @@ class Voltora_Register_Renderer {
 		// Capture course ID from auto_enroll.
 		$course_id = ! empty( $_POST['auto_enroll'] ) ? absint( $_POST['auto_enroll'] ) : 0;
 
-		if ( class_exists( 'Voltora\\Academy\\Services\\EnrollmentService' ) ) {
+		// dp_lms_can_enroll_from_request: true in Free (every course is free). Context: 'ajax_register',
+		// 'legacy_register' or 'hub_free'. dp_lms_after_request_enrollment fires after the enrollment.
+		if ( $course_id && class_exists( 'Voltora\\Academy\\Services\\EnrollmentService' ) && apply_filters( 'dp_lms_can_enroll_from_request', true, $course_id, $user_id, 'ajax_register' ) ) {
 			$enrollment_service = new Voltora\Academy\Services\EnrollmentService();
 			$enrollment_service->enroll_student( $user_id, $course_id );
+			do_action( 'dp_lms_after_request_enrollment', $course_id, $user_id, 'ajax_register' );
 		}
 
 		// Send success response.
@@ -234,7 +251,7 @@ class Voltora_Register_Renderer {
 				home_url( '/welcome/' )
 			);
 		} elseif ( ! empty( $redirect_to ) ) {
-			$redirect_url = $redirect_to;
+			$redirect_url = wp_validate_redirect( $redirect_to, home_url( '/welcome/' ) );
 		} else {
 			$redirect_url = home_url( '/welcome/' );
 		}
@@ -284,6 +301,15 @@ class Voltora_Register_Renderer {
 
 		if ( is_wp_error( $user ) ) {
 			wp_send_json_error( array( 'message' => $user->get_error_message() ) );
+		}
+		$dp_lms_course_id = ! empty( $_POST['auto_enroll'] ) ? absint( $_POST['auto_enroll'] ) : 0;
+		// Login enrolls only if an extension allows it (dp_lms_can_enroll_on_login defaults to false).
+		if ( $dp_lms_course_id && class_exists( 'Voltora\\Academy\\Services\\EnrollmentService' ) && apply_filters( 'dp_lms_can_enroll_on_login', false, $dp_lms_course_id, $user->ID ) ) {
+			if ( ! in_array( 'dp_student', (array) $user->roles, true ) && ! user_can( $user, 'manage_dp_lms_courses' ) ) {
+				$user->add_role( 'dp_student' );
+			}
+			( new Voltora\Academy\Services\EnrollmentService() )->enroll_student( $user->ID, $dp_lms_course_id );
+			do_action( 'dp_lms_after_request_enrollment', $dp_lms_course_id, $user->ID, 'ajax_login' );
 		}
 
 		// Success — return redirect URL (let onboarding router handle final destination).

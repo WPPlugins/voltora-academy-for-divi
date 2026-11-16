@@ -2,10 +2,10 @@
 /**
  * Plugin Name: Voltora Academy for Divi
  * Plugin URI: https://divi-power.com/voltora-academy/
- * Description: A lightweight learning management system built natively for Divi 5. Unlimited courses, lessons, quizzes, and student progress.
- * Version:     1.0.0
+ * Description: A lightweight learning management system built natively for Divi 5. Create unlimited courses, lessons, quizzes, and track student progress.
+ * Version:     1.0.1
  * Requires at least: 7.0
- * Requires PHP: 8.0
+ * Requires PHP: 7.4
  * Author:      DiviPower
  * Author URI:  https://divi-power.com
  * Text Domain: voltora-academy-for-divi
@@ -18,6 +18,50 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
+/**
+ * Whether Divi 5 is active: the Divi 5 theme, or the Divi Builder plugin running Divi 5.
+ * et_builder_d5_enabled() also exists in late Divi 4 releases, so it must be called, not only detected.
+ *
+ * @return bool
+ */
+function dp_lms_is_divi5_active() {
+	return function_exists( 'et_builder_d5_enabled' ) && et_builder_d5_enabled();
+}
+
+/**
+ * Activation guard: refuse activation unless Divi 5 is active.
+ */
+function dp_lms_require_divi5_on_activation() {
+	if ( dp_lms_is_divi5_active() ) {
+		return;
+	}
+
+	deactivate_plugins( plugin_basename( __FILE__ ) );
+	wp_die(
+		esc_html__( 'Voltora Academy for Divi requires Divi 5 (the Divi 5 theme or the Divi Builder plugin with Divi 5). Activate Divi 5, then activate this plugin again.', 'voltora-academy-for-divi' ),
+		esc_html__( 'Divi 5 required', 'voltora-academy-for-divi' ),
+		array(
+			'response'  => 403,
+			'back_link' => true,
+		)
+	);
+}
+register_activation_hook( __FILE__, 'dp_lms_require_divi5_on_activation' );
+
+/**
+ * Admin notice when Divi 5 is not active (for example after switching to Divi 4).
+ * Runs on admin_notices, when theme and plugin functions are loaded. The Divi 5 modules are
+ * simply not loaded in that case (see dp_lms_load_divi5_modules()), so there is no fatal.
+ */
+function dp_lms_render_divi5_required_notice() {
+	if ( dp_lms_is_divi5_active() || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+
+	echo '<div class="notice notice-error"><p>' . esc_html__( 'Voltora Academy for Divi requires Divi 5. Its Divi modules stay off until Divi 5 (the theme or the Divi Builder plugin) is active.', 'voltora-academy-for-divi' ) . '</p></div>';
+}
+add_action( 'admin_notices', 'dp_lms_render_divi5_required_notice' );
+
 /**
  * Core Setup Activation Interceptor Guard.
  * Installs exclusively foundational database structures.
@@ -85,7 +129,6 @@ function dp_lms_core_activate_plugin() {
 			student_id bigint(20) NOT NULL,
 			enrolled_at datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 			progress_percentage int(11) DEFAULT 0,
-			cert_id varchar(12) DEFAULT NULL,
 			status varchar(20) DEFAULT 'active' NOT NULL,
 			PRIMARY KEY (id),
 			UNIQUE KEY course_student (course_id, student_id),
@@ -147,25 +190,6 @@ function dp_lms_core_activate_plugin() {
 	ob_end_clean();
 }
 register_activation_hook( __FILE__, 'dp_lms_core_activate_plugin' );
-
-/**
- * Core Deactivation Purge Engine.
- * Ensures zero database footprint drift upon plugin deactivation.
- *
- * @since 1.0.0
- * @return void
- */
-function voltora_lms_purge_programmatic_pages() {
-	$slugs_to_purge = array( 'register', 'welcome', 'courses' );
-	foreach ( $slugs_to_purge as $slug ) {
-		$page = get_page_by_path( $slug, OBJECT, 'page' );
-		if ( $page instanceof WP_Post ) {
-			wp_delete_post( $page->ID, true );
-		}
-	}
-	delete_option( 'voltora_lms_pages_provisioned' );
-}
-register_deactivation_hook( __FILE__, 'voltora_lms_purge_programmatic_pages' );
 
 /**
  * Runtime Page Builder and Block Generation.
@@ -350,7 +374,7 @@ function dp_lms_process_frontend_registration_interlock() {
 		return;
 	}
 
-	if ( is_admin() || ! isset( $_POST['dp_lms_action'] ) || 'submit_registration' !== $_POST['dp_lms_action'] ) {
+	if ( is_admin() || ! is_page( 'register' ) || ! isset( $_POST['dp_lms_action'] ) || 'submit_registration' !== $_POST['dp_lms_action'] ) {
 		return;
 	}
 
@@ -358,6 +382,52 @@ function dp_lms_process_frontend_registration_interlock() {
 	$reg_nonce = isset( $_POST['voltora_registration_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['voltora_registration_nonce'] ) ) : '';
 	if ( empty( $reg_nonce ) || ! wp_verify_nonce( $reg_nonce, 'voltora_registration_execution_action' ) ) {
 		wp_die( esc_html__( 'Security token validation expired.', 'voltora-academy-for-divi' ), 403 );
+	}
+
+	// Same field checks as the AJAX handler (includes/renderers/register.php:164-202, 208-210).
+	$first_name = sanitize_text_field( wp_unslash( $_POST['first_name'] ?? '' ) );
+	$last_name  = sanitize_text_field( wp_unslash( $_POST['last_name'] ?? '' ) );
+	$user_email = sanitize_email( wp_unslash( $_POST['user_email'] ?? '' ) );
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
+	$user_pass = isset( $_POST['user_pass'] ) ? wp_unslash( $_POST['user_pass'] ) : '';
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
+	$user_pass_confirm = isset( $_POST['user_pass_confirm'] ) ? wp_unslash( $_POST['user_pass_confirm'] ) : '';
+
+	$errors = array();
+	if ( empty( $first_name ) ) {
+		$errors[] = __( 'First name is required.', 'voltora-academy-for-divi' );
+	}
+	if ( empty( $last_name ) ) {
+		$errors[] = __( 'Last name is required.', 'voltora-academy-for-divi' );
+	}
+	if ( empty( $user_email ) ) {
+		$errors[] = __( 'Email is required.', 'voltora-academy-for-divi' );
+	} elseif ( ! is_email( $user_email ) ) {
+		$errors[] = __( 'Invalid email format.', 'voltora-academy-for-divi' );
+	}
+	if ( email_exists( $user_email ) ) {
+		$errors[] = __( 'Email address is already registered.', 'voltora-academy-for-divi' );
+	}
+	if ( empty( $user_pass ) ) {
+		$errors[] = __( 'Password is required.', 'voltora-academy-for-divi' );
+	} elseif ( strlen( $user_pass ) < 8 ) {
+		$errors[] = __( 'Password must be at least 8 characters long.', 'voltora-academy-for-divi' );
+	}
+	if ( $user_pass !== $user_pass_confirm ) {
+		$errors[] = __( 'Passwords do not match.', 'voltora-academy-for-divi' );
+	}
+
+	// Consent checkbox (the form marks it required; enforce it on the server too).
+	$consent = isset( $_POST['dp_lms_consent'] ) ? sanitize_text_field( wp_unslash( $_POST['dp_lms_consent'] ) ) : '';
+	if ( '1' !== $consent ) {
+		$errors[] = __( 'Please tick the consent box to register.', 'voltora-academy-for-divi' );
+	}
+
+	// On any failure create no user; the form shows these (see the_content filter below).
+	if ( ! empty( $errors ) ) {
+		global $dp_lms_registration_errors;
+		$dp_lms_registration_errors = $errors;
+		return;
 	}
 
 	// Use modern service (with fallback).
@@ -377,7 +447,7 @@ function dp_lms_process_frontend_registration_interlock() {
 
 	$payload = array(
 		'user_email' => sanitize_email( $raw_email ),
-		'user_pass'  => sanitize_text_field( $raw_pass ),
+		'user_pass'  => $raw_pass, // already wp_unslash()ed at :421; passwords are never sanitized.
 		'course_id'  => ! empty( $raw_auto ) ? absint( $raw_auto ) : 0,
 	);
 
@@ -402,7 +472,7 @@ function dp_lms_process_frontend_registration_interlock() {
 
 	$raw_redirect = isset( $_POST['redirect_to'] ) ? esc_url_raw( wp_unslash( $_POST['redirect_to'] ) ) : '';
 	$redirect_to  = ! empty( $raw_redirect )
-		? esc_url_raw( $raw_redirect )
+		? wp_validate_redirect( $raw_redirect, home_url( '/welcome/' ) )
 		: add_query_arg( $redirect_args, home_url( '/welcome/' ) );
 
 	wp_safe_redirect( $redirect_to );
@@ -488,6 +558,50 @@ function dp_lms_admin_menu_slug(): string {
 	return (string) apply_filters( 'dp_lms_admin_menu_slug', 'voltora-academy-for-divi' );
 }
 /**
+ * Load the Divi 5 module classes. Runs on Divi 5's divi_module_library_modules_dependency_tree
+ * action, which Divi fires only when Divi 5 is active, so the Divi 5 interfaces these files use
+ * always exist here. Each module file registers itself on the same action (priority 10).
+ */
+function dp_lms_load_divi5_modules() {
+	$modules_root = plugin_dir_path( __FILE__ ) . 'includes/modules/';
+
+	if ( ! is_dir( $modules_root ) ) {
+		return;
+	}
+
+	$module_dirs = array_diff( scandir( $modules_root ), array( '..', '.' ) );
+	foreach ( $module_dirs as $module_folder ) {
+		$server_entry = $modules_root . $module_folder . '/server/index.php';
+		if ( ! file_exists( $server_entry ) ) {
+			continue;
+		}
+		require_once $server_entry;
+
+		// Dynamically build both the global and fully-qualified namespaced class strings.
+		$base_class       = str_replace( '-', '', ucwords( $module_folder, '-' ) );
+		$namespaced_class = '\\' . $base_class . '\\' . $base_class;
+
+		$target_class = '';
+		if ( class_exists( $namespaced_class ) ) {
+			$target_class = $namespaced_class;
+		} elseif ( class_exists( $base_class ) ) {
+			$target_class = $base_class;
+		}
+
+		if ( ! empty( $target_class ) ) {
+			$module_instance = new $target_class();
+			if ( method_exists( $module_instance, 'load' ) ) {
+				$module_instance->load();
+			}
+		}
+	}
+}
+
+// Registered at file scope, as in Elegant Themes' Divi 5 extension example. Divi fires this action
+// only when Divi 5 is active, so nothing Divi 5-specific loads on Divi 4 or without Divi.
+add_action( 'divi_module_library_modules_dependency_tree', 'dp_lms_load_divi5_modules', 5 );
+
+/**
  * 1. Isolated LMS Core Bootstrapper Lifecycle Engine.
  * Handles safe file inclusions and sets up operational architecture profiles.
  */
@@ -550,37 +664,6 @@ function dp_lms_initialize_core() {
 			}
 		}
 
-		// 5b. Scalable Module Autoloader Strategy (enterprise-grade).
-		// Automatically crawls all lowercase-dash subfolders + calls load() so render_callback registers.
-		$modules_root = $plugin_path . 'includes/modules/';
-
-		if ( is_dir( $modules_root ) ) {
-			$module_dirs = array_diff( scandir( $modules_root ), array( '..', '.' ) );
-			foreach ( $module_dirs as $module_folder ) {
-				$server_entry = $modules_root . $module_folder . '/server/index.php';
-				if ( file_exists( $server_entry ) ) {
-					require_once $server_entry;
-
-					// Dynamically build both the global and fully-qualified namespaced class strings.
-					$base_class       = str_replace( '-', '', ucwords( $module_folder, '-' ) );
-					$namespaced_class = '\\' . $base_class . '\\' . $base_class;
-
-					$target_class = '';
-					if ( class_exists( $namespaced_class ) ) {
-						$target_class = $namespaced_class;
-					} elseif ( class_exists( $base_class ) ) {
-						$target_class = $base_class;
-					}
-
-					if ( ! empty( $target_class ) ) {
-						$module_instance = new $target_class();
-						if ( method_exists( $module_instance, 'load' ) ) {
-							$module_instance->load();
-						}
-					}
-				}
-			}
-		}
 		// 7. Include the register renderer (markup only).
 		$renderer_register_file = $plugin_path . 'includes/renderers/register.php';
 		if ( file_exists( $renderer_register_file ) ) {
@@ -593,13 +676,36 @@ function dp_lms_initialize_core() {
 	} catch ( Exception $e ) {
 		wp_die(
 			sprintf(
-				'<h3>Voltora Academy Pro - Engine Boot Error</h3><p>%s</p>',
+				'<h3>Voltora Academy for Divi - Engine Boot Error</h3><p>%s</p>',
 				esc_html( $e->getMessage() )
 			)
 		);
 	}
 }
 add_action( 'plugins_loaded', 'dp_lms_initialize_core' );
+add_action(
+	'init',
+	function () {
+		load_plugin_textdomain( 'voltora-academy-for-divi', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	}
+);
+
+/**
+ * Admins manage every course; a teacher only the courses whose teacher_id is theirs.
+ *
+ * @param int $course_id Course ID.
+ * @return bool
+ */
+function dp_lms_user_can_manage_course( $course_id ) {
+	if ( current_user_can( 'manage_options' ) ) {
+		return true;
+	}
+	if ( ! class_exists( 'DP_LMS_CourseRepository' ) ) {
+		return false;
+	}
+	$course = ( new DP_LMS_CourseRepository() )->get_course_by_id( absint( $course_id ) );
+	return $course && get_current_user_id() === (int) $course->teacher_id;
+}
 /**
  * 2. Secure Request Interception Controller Gateway.
  * Enforces pure object layer data transformations with zero raw global array references.
@@ -652,6 +758,9 @@ function dp_lms_core_process_admin_actions() {
 		isset( $_POST['admin_enroll_student'] ) ||
 		isset( $_POST['enroll_student_submit'] )
 	) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Only administrators can enroll students.', 'voltora-academy-for-divi' ), 403 );
+		}
 		$nonce       = isset( $_POST['dp_enroll_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['dp_enroll_nonce'] ) ) : '';
 		$nonce_valid = false;
 
@@ -708,6 +817,12 @@ function dp_lms_core_process_admin_actions() {
 		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_dp_lms_courses' ) ) {
 			wp_die( esc_html__( 'You do not have permission to unenroll students.', 'voltora-academy-for-divi' ), 403 );
 		}
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$dp_lms_enr_course = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT course_id FROM %i WHERE id = %d', $wpdb->prefix . 'dp_lms_enrollments', $enrollment_id ) );
+		if ( ! dp_lms_user_can_manage_course( $dp_lms_enr_course ) ) {
+			wp_die( esc_html__( 'You can only unenroll students from courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
 
 		$removed = false;
 
@@ -752,6 +867,12 @@ function dp_lms_core_process_admin_actions() {
 
 	// A. Course Settings Update Interception.
 	if ( 'edit_course' === $action_context['action'] && class_exists( 'DP_LMS_CourseRepository' ) ) {
+		if ( ! dp_lms_user_can_manage_course( $action_context['target_id'] ) ) {
+			wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$action_context['payload']['teacher_id'] = get_current_user_id();
+		}
 		$course_repo = new DP_LMS_CourseRepository();
 		$course_repo->update_course( $action_context['target_id'], $action_context['payload'] );
 		set_transient( 'dp_lms_admin_notice', __( 'Course settings updated successfully.', 'voltora-academy-for-divi' ), 30 );
@@ -761,6 +882,9 @@ function dp_lms_core_process_admin_actions() {
 
 	// B. New Course Creation Interception (Critical DB Write Fix).
 	if ( 'add_course' === $action_context['action'] && class_exists( 'DP_LMS_CourseRepository' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$action_context['payload']['teacher_id'] = get_current_user_id();
+		}
 		$course_repo = new DP_LMS_CourseRepository();
 		$new_id      = $course_repo->create_course( $action_context['payload'] );
 		if ( $new_id ) {
@@ -772,6 +896,9 @@ function dp_lms_core_process_admin_actions() {
 
 	// C. New Curriculum Module Allocation Interception.
 	if ( 'add_module' === $action_context['action'] && class_exists( 'DP_LMS_ModuleRepository' ) ) {
+		if ( ! dp_lms_user_can_manage_course( $action_context['target_id'] ) ) {
+			wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
 		$module_repo = new DP_LMS_ModuleRepository();
 		$module_repo->create_module( $action_context['payload'] );
 		wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=edit-course&id=' . $action_context['target_id'] ) );
@@ -780,12 +907,15 @@ function dp_lms_core_process_admin_actions() {
 
 	// D. Interactive Quiz Question Addition Interception.
 	if ( 'add_question' === $action_context['action'] && class_exists( 'DP_LMS_QuestionRepository' ) ) {
+		$dp_lms_module = class_exists( 'DP_LMS_ModuleRepository' ) ? ( new DP_LMS_ModuleRepository() )->get_module_by_id( $action_context['target_id'] ) : null;
+		if ( ! $dp_lms_module || ! dp_lms_user_can_manage_course( $dp_lms_module->course_id ) ) {
+			wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
 		$question_repo = new DP_LMS_QuestionRepository();
 
 		// Remap payload structure to align perfectly with the target table columns.
 		$payload              = $action_context['payload'];
 		$payload['module_id'] = $action_context['target_id'];
-		$payload['options']   = $payload['answer_options'] ?? '';
 
 		$question_repo->create_question( $payload );
 		wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=edit-module&id=' . $action_context['target_id'] . '&course_id=' . $action_context['extra_id'] . '&updated=1' ) );
@@ -901,6 +1031,9 @@ function dp_lms_core_process_admin_actions() {
 
 	// G. Core Quick Student Enrollment Service Hand-off Route.
 	if ( 'enroll_student' === $action_context['action'] ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Only administrators can enroll students.', 'voltora-academy-for-divi' ), 403 );
+		}
 		$quick_enroll_nonce = isset( $_POST['dp_enroll_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['dp_enroll_nonce'] ) ) : '';
 		if ( empty( $quick_enroll_nonce ) || ! wp_verify_nonce( $quick_enroll_nonce, 'dp_lms_enroll_student' ) ) {
 			wp_die( 'Security check failed.', 403 );
@@ -956,10 +1089,13 @@ function dp_lms_core_process_admin_actions() {
 
 		$course_id  = isset( $_POST['course_id'] ) ? intval( wp_unslash( $_POST['course_id'] ) ) : 0;
 		$student_id = isset( $_POST['student_id'] ) ? intval( wp_unslash( $_POST['student_id'] ) ) : 0;
-		$grades     = isset( $_POST['grades'] ) && is_array( $_POST['grades'] )
+		if ( ! dp_lms_user_can_manage_course( $course_id ) || ! class_exists( 'DP_LMS_EnrollmentService' ) || ! ( new DP_LMS_EnrollmentService() )->is_student_enrolled( $student_id, $course_id ) ) {
+			wp_die( esc_html__( 'You can only grade students in courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
+		$grades   = isset( $_POST['grades'] ) && is_array( $_POST['grades'] )
 			? array_map( 'intval', wp_unslash( $_POST['grades'] ) )
 			: array();
-		$set_quiz   = isset( $_POST['set_grade'] ) ? intval( wp_unslash( $_POST['set_grade'] ) ) : 0;
+		$set_quiz = isset( $_POST['set_grade'] ) ? intval( wp_unslash( $_POST['set_grade'] ) ) : 0;
 
 		if ( $set_quiz > 0 && isset( $grades[ $set_quiz ] ) ) {
 			global $wpdb;
@@ -979,9 +1115,12 @@ function dp_lms_core_process_admin_actions() {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->update(
 					$table,
-					array( 'grade' => $grade ),
+					array(
+						'grade'     => $grade,
+						'graded_at' => current_time( 'mysql' ),
+					),
 					array( 'id' => (int) $existing ),
-					array( '%d' ),
+					array( '%d', '%s' ),
 					array( '%d' )
 				);
 			} else {
@@ -997,6 +1136,7 @@ function dp_lms_core_process_admin_actions() {
 					array( '%d', '%d', '%d', '%s' )
 				);
 			}
+			set_transient( 'dp_lms_admin_notice', __( 'Grade updated successfully.', 'voltora-academy-for-divi' ), 30 );
 		}
 
 		// Stay on admin dashboard (no edit-course redirect).
@@ -1016,7 +1156,7 @@ function dp_lms_core_process_admin_actions() {
 add_action( 'admin_init', 'dp_lms_core_process_admin_actions' );
 /**
  * Teacher / admin quiz grade override UI on dashboard student drilldown.
- * Core feature — free + Pro.
+ * Core feature.
  */
 add_action( 'dp_lms_admin_dashboard_student_detail_row', 'dp_lms_render_teacher_quiz_grade_override', 5, 2 );
 /**
@@ -1097,6 +1237,10 @@ function dp_lms_core_process_cascade_actions() {
 	$cascade_context = DP_LMS_RequestValidator::get_validated_cascade_context();
 
 	if ( 'delete_module' === $cascade_context['action'] && class_exists( 'DP_LMS_ModuleRepository' ) ) {
+		$dp_lms_module = ( new DP_LMS_ModuleRepository() )->get_module_by_id( $cascade_context['target_id'] );
+		if ( ! $dp_lms_module || ! dp_lms_user_can_manage_course( $dp_lms_module->course_id ) ) {
+			wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
 		$module_repo = new DP_LMS_ModuleRepository();
 		$module_repo->delete_module( $cascade_context['target_id'] );
 		wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=edit-course&id=' . $cascade_context['parent_id'] ) );
@@ -1104,6 +1248,9 @@ function dp_lms_core_process_cascade_actions() {
 	}
 
 	if ( 'delete_course' === $cascade_context['action'] && class_exists( 'DP_LMS_CourseRepository' ) ) {
+		if ( ! dp_lms_user_can_manage_course( $cascade_context['target_id'] ) ) {
+			wp_die( esc_html__( 'You can only delete courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
 		$course_repo = new DP_LMS_CourseRepository();
 		$course_repo->delete_course( $cascade_context['target_id'] );
 		wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=manage-all' ) );
@@ -1111,6 +1258,11 @@ function dp_lms_core_process_cascade_actions() {
 	}
 
 	if ( 'delete_question' === $cascade_context['action'] && class_exists( 'DP_LMS_QuestionRepository' ) ) {
+		$dp_lms_question = ( new DP_LMS_QuestionRepository() )->get_question_by_id( $cascade_context['target_id'] );
+		$dp_lms_module   = ( $dp_lms_question && class_exists( 'DP_LMS_ModuleRepository' ) ) ? ( new DP_LMS_ModuleRepository() )->get_module_by_id( $dp_lms_question->module_id ) : null;
+		if ( ! $dp_lms_module || ! dp_lms_user_can_manage_course( $dp_lms_module->course_id ) ) {
+			wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
 		$question_repo = new DP_LMS_QuestionRepository();
 		$question_repo->delete_question( $cascade_context['target_id'] );
 		wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=edit-module&id=' . $cascade_context['parent_id'] . '&course_id=' . $cascade_context['extra_id'] ) );
@@ -1118,6 +1270,9 @@ function dp_lms_core_process_cascade_actions() {
 	}
 
 	if ( 'delete_category' === $cascade_context['action'] && class_exists( 'DP_LMS_CategoryRepository' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Only administrators can delete categories.', 'voltora-academy-for-divi' ), 403 );
+		}
 		$category_repo = new DP_LMS_CategoryRepository();
 		$category_repo->delete_category( $cascade_context['target_id'] );
 		wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=categories&deleted=1' ) );
@@ -1135,7 +1290,7 @@ add_action( 'admin_init', 'dp_lms_core_process_cascade_actions', 11 );
  */
 function dp_lms_register_admin_menu() {
 	add_menu_page(
-		__( 'Voltora Academy Pro', 'voltora-academy-for-divi' ),
+		__( 'Voltora Academy for Divi', 'voltora-academy-for-divi' ),
 		__( 'Voltora Academy', 'voltora-academy-for-divi' ),
 		'manage_dp_lms_courses',
 		'voltora-academy-for-divi',
@@ -1151,7 +1306,7 @@ add_action( 'admin_menu', 'dp_lms_register_admin_menu' );
  */
 function dp_lms_render_admin_dashboard() {
 	if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_dp_lms_courses' ) ) {
-		wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'voltora-academy-for-divi' ) );
+		wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'voltora-academy-for-divi' ), 403 );
 	}
 	// Enterprise Meta Repair: Synchronize missing Divi 5 framework layout version attributes.
 	$catalog_page = get_page_by_path( 'courses', OBJECT, 'page' );
@@ -1208,6 +1363,9 @@ function dp_lms_render_admin_dashboard() {
 		// Ensure $module_repo is instantiated to load curriculum metrics.
 		$module_repo = class_exists( 'DP_LMS_ModuleRepository' ) ? new DP_LMS_ModuleRepository() : null;
 		$cid         = class_exists( 'DP_LMS_RequestValidator' ) ? DP_LMS_RequestValidator::get_validated_url_id() : 0;
+		if ( 'edit-course' === $current_view && ! dp_lms_user_can_manage_course( $cid ) ) {
+			wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+		}
 
 		$data          = array(
 			'course_id'    => $cid,
@@ -1306,8 +1464,23 @@ function dp_lms_render_admin_dashboard() {
 		$active_students = 0;
 
 		if ( class_exists( 'DP_LMS_EnrollmentRepository' ) ) {
-			$enroll_repo     = new DP_LMS_EnrollmentRepository();
-			$active_students = $enroll_repo->get_total_active_students();
+			$enroll_repo = new DP_LMS_EnrollmentRepository();
+			if ( ! current_user_can( 'manage_options' ) ) {
+				// Teachers count only distinct active students in their own courses ($live_courses is already filtered).
+				$own_students = array();
+				foreach ( $live_courses as $c ) {
+					$c = (array) $c;
+					foreach ( $enroll_repo->get_students_by_course( isset( $c['id'] ) ? (int) $c['id'] : 0 ) as $s ) {
+						$s = (object) $s;
+						if ( isset( $s->status ) && 'active' === $s->status ) {
+							$own_students[ (int) $s->student_id ] = true;
+						}
+					}
+				}
+				$active_students = count( $own_students );
+			} else {
+				$active_students = $enroll_repo->get_total_active_students();
+			}
 		}
 
 		// Fetch categories using the existing repository engine without modifying metrics.
@@ -1691,7 +1864,7 @@ function dp_lms_run_activation_lifecycle() {
 			__( 'Teacher', 'voltora-academy-for-divi' ),
 			array(
 				'read'                  => true,
-				'edit_posts'            => true,
+				'view_admin_dashboard'  => true, // Lets teachers into wp-admin when WooCommerce is active (it checks this cap).
 				'upload_files'          => true,
 				'manage_dp_lms_courses' => true, // 🔑 Essential plugin manager cap.
 			)
@@ -1701,6 +1874,12 @@ function dp_lms_run_activation_lifecycle() {
 		$role = get_role( 'dp_teacher' );
 		if ( $role && ! $role->has_cap( 'manage_dp_lms_courses' ) ) {
 			$role->add_cap( 'manage_dp_lms_courses' );
+		}
+		if ( $role && $role->has_cap( 'edit_posts' ) ) {
+			$role->remove_cap( 'edit_posts' );
+		}
+		if ( $role && ! $role->has_cap( 'view_admin_dashboard' ) ) {
+			$role->add_cap( 'view_admin_dashboard' );
 		}
 	}
 
@@ -1730,12 +1909,21 @@ function dp_lms_force_repair_roles() {
 		$admin_role->add_cap( 'manage_dp_lms_courses' );
 	}
 }
-add_action( 'admin_init', 'dp_lms_force_repair_roles' );
+add_action(
+	'admin_init',
+	function () {
+		if ( get_option( 'dp_lms_roles_version' ) !== '2' ) {
+			dp_lms_force_repair_roles();
+			update_option( 'dp_lms_roles_version', '2' );
+		}
+	}
+);
 
 /**
  * Core Production Deactivation Gate.
  */
 function dp_lms_run_deactivation_lifecycle() {
+	do_action( 'dp_lms_run_deactivation_cleanup' );
 	flush_rewrite_rules();
 }
 register_deactivation_hook( __FILE__, 'dp_lms_run_deactivation_lifecycle' );

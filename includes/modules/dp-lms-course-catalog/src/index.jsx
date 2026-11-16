@@ -83,9 +83,9 @@ const VoltoraCourseCatalog = {
         {elements.styleComponents({ attrName: 'module' })}
         <div className="dp-lms-marketplace-container et_pb_module_inner">
           {/* Builder-only placeholder (visible only in Visual Builder) */}
-          <div className="dp-lms-marketplace-builder-placeholder" style={{ padding: '40px 20px', textAlign: 'center', border: '3px dashed #00c853', borderRadius: '8px', backgroundColor: 'rgba(0, 200, 83, 0.05)' }}>
-            <h3 style={{ color: '#00c853', margin: '0 0 12px 0' }}>Voltora Course Catalog</h3>
-            <p style={{ margin: '0', color: '#666', fontSize: '15px' }}>
+          <div className="dp-lms-marketplace-builder-placeholder">
+            <h3>Voltora Course Catalog</h3>
+            <p>
               Course catalog renders perfectly on the live frontend.
             </p>
           </div>

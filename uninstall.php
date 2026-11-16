@@ -19,10 +19,32 @@ global $wpdb;
  * USER ROLES PURGE MATRIX
  * =====================================================================================
  */
+// Take the Teacher and Student roles off every user first. User accounts and their other roles are kept.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$dp_lms_role_user_ids = $wpdb->get_col(
+	$wpdb->prepare(
+		"SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND ( meta_value LIKE %s OR meta_value LIKE %s )",
+		$wpdb->get_blog_prefix() . 'capabilities',
+		'%' . $wpdb->esc_like( '"dp_teacher"' ) . '%',
+		'%' . $wpdb->esc_like( '"dp_student"' ) . '%'
+	)
+);
+foreach ( $dp_lms_role_user_ids as $dp_lms_role_user_id ) {
+	$dp_lms_role_user = new WP_User( absint( $dp_lms_role_user_id ) );
+	$dp_lms_role_user->remove_role( 'dp_teacher' );
+	$dp_lms_role_user->remove_role( 'dp_student' );
+}
+
 $dp_lms_roles_engine = wp_roles();
 if ( is_object( $dp_lms_roles_engine ) ) {
 	$dp_lms_roles_engine->remove_role( 'dp_teacher' );
 	$dp_lms_roles_engine->remove_role( 'dp_student' );
+}
+
+// Custom capability granted to the administrator role (voltora-academy-for-divi.php:1928-1931).
+$dp_lms_admin_role = get_role( 'administrator' );
+if ( $dp_lms_admin_role ) {
+	$dp_lms_admin_role->remove_cap( 'manage_dp_lms_courses' );
 }
 
 /**
@@ -69,29 +91,42 @@ $wpdb->query( 'SET FOREIGN_KEY_CHECKS = 1;' );
  */
 delete_option( 'dp_lms_settings' );
 delete_option( 'dp_lms_version' );
+delete_option( 'dp_lms_roles_version' );
 delete_option( 'voltora_lms_pages_provisioned' );
+delete_option( 'dp_lms_core_db_version' );
 
+// Delete only the pages this plugin recorded when it created them.
 $dp_lms_tracked_page_ids = get_option( 'voltora_lms_created_page_ids', array() );
+
+// Never delete a page WooCommerce uses (My Account, Shop, Cart, Checkout, Terms), even if it is tracked.
+$dp_lms_protected_page_ids = array();
+foreach ( array( 'myaccount', 'shop', 'cart', 'checkout', 'terms' ) as $dp_lms_wc_page ) {
+	$dp_lms_protected_page_ids[] = absint( get_option( 'woocommerce_' . $dp_lms_wc_page . '_page_id' ) );
+}
 
 if ( is_array( $dp_lms_tracked_page_ids ) && ! empty( $dp_lms_tracked_page_ids ) ) {
 	foreach ( $dp_lms_tracked_page_ids as $dp_lms_page_id ) {
 		$dp_lms_page_id = intval( $dp_lms_page_id );
-		if ( $dp_lms_page_id > 0 ) {
+		if ( $dp_lms_page_id > 0 && ! in_array( $dp_lms_page_id, $dp_lms_protected_page_ids, true ) ) {
 			wp_delete_post( $dp_lms_page_id, true );
-		}
-	}
-} else {
-	// Fallback fallback to path validation if the options tracking array was cleared or missing
-	$dp_lms_slugs_to_purge = array( 'register', 'welcome', 'courses' );
-	foreach ( $dp_lms_slugs_to_purge as $dp_lms_slug ) {
-		$dp_lms_page = get_page_by_path( $dp_lms_slug, OBJECT, 'page' );
-
-		if ( $dp_lms_page instanceof WP_Post ) {
-			wp_delete_post( $dp_lms_page->ID, true );
 		}
 	}
 }
 
 delete_option( 'voltora_lms_created_page_ids' );
+
+// Plugin transients: dp_lms_admin_notice and any other dp_lms_* transient, with their timeout rows.
+delete_transient( 'dp_lms_admin_notice' );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_dp_lms_' ) . '%', $wpdb->esc_like( '_transient_timeout_dp_lms_' ) . '%' ) );
+
+// Plugin user meta (dp_lms_*, _dp_lms_*). WordPress user accounts are kept.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s OR meta_key LIKE %s", $wpdb->esc_like( 'dp_lms_' ) . '%', $wpdb->esc_like( '_dp_lms_' ) . '%' ) );
+
+// Plugin object-cache group (persistent object caches only).
+if ( function_exists( 'wp_cache_flush_group' ) && wp_cache_supports( 'flush_group' ) ) {
+	wp_cache_flush_group( 'voltora_academy' );
+}
 
 flush_rewrite_rules();

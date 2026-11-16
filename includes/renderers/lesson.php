@@ -26,7 +26,7 @@ function dp_lms_render_lesson( $course_slug = '', $lesson_slug = '' ) {
 	}
 
 	if ( ! class_exists( 'DP_LMS_ModuleRepository' ) ) {
-		wp_die( esc_html__( 'LMS Core Components missing.', 'voltora-academy-for-divi' ) );
+		wp_die( esc_html__( 'LMS Core Components missing.', 'voltora-academy-for-divi' ), 500 );
 	}
 
 	$module_repo = new DP_LMS_ModuleRepository();
@@ -119,7 +119,7 @@ function dp_lms_render_lesson( $course_slug = '', $lesson_slug = '' ) {
 		$enroll_repo = new DP_LMS_EnrollmentRepository();
 		$is_enrolled = in_array( absint( $lesson->course_id ), $enroll_repo->get_enrolled_course_ids_by_student( $current_user->ID ), true );
 		if ( ! $is_enrolled ) {
-			wp_die( esc_html__( 'You are not enrolled in this course.', 'voltora-academy-for-divi' ) );
+			wp_die( esc_html__( 'You are not enrolled in this course.', 'voltora-academy-for-divi' ), 403 );
 		}
 		if ( class_exists( 'DP_LMS_ProgressService' ) ) {
 			$progress_service    = new DP_LMS_ProgressService();

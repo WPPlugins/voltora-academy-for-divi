@@ -91,13 +91,19 @@ class DP_LMS_QuestionRepository extends DP_LMS_BaseRepository {
 	 * @return int|false Newly assigned auto-increment primary key ID or false.
 	 */
 	public function create_question( $data ) {
+		// The add-question form sends options as an array (one item per line); store them as newline text, the format the edit form and lesson renderer read.
+		$options = $data['options'] ?? ( $data['answer_options'] ?? '' );
+		if ( is_array( $options ) ) {
+			$options = implode( "\n", array_map( 'sanitize_text_field', $options ) );
+		}
+
 		$inserted = $this->wpdb->insert(
 			$this->table_name,
 			array(
 				'module_id'      => (int) ( $data['module_id'] ?? $data['quiz_id'] ),
 				'question_text'  => wp_kses_post( $data['question_text'] ?? '' ),
 				'question_type'  => sanitize_text_field( $data['question_type'] ?? 'multiple_choice' ),
-				'options'        => sanitize_text_field( $data['options'] ?? ( $data['answer_options'] ?? '' ) ),
+				'options'        => sanitize_textarea_field( (string) $options ),
 				'correct_answer' => sanitize_text_field( $data['correct_answer'] ?? '' ),
 			)
 		);

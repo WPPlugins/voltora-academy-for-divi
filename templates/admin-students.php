@@ -50,6 +50,8 @@ if ( empty( $dp_lms_students ) && class_exists( 'DP_LMS_EnrollmentRepository' ) 
 		}
 	}
 }
+// Teacher course scope (stays null for administrators).
+$dp_lms_teacher_course_ids = null;
 // Teacher privacy filter: Only show students enrolled in courses this teacher teaches.
 if ( current_user_can( 'dp_teacher' ) && ! current_user_can( 'manage_options' ) ) {
 	$dp_lms_current_user_id = get_current_user_id();
@@ -90,7 +92,13 @@ if ( ! empty( $dp_lms_students ) && class_exists( 'DP_LMS_GradeRepository' ) ) {
 		if ( ! is_object( $dp_lms_student_node ) || empty( $dp_lms_student_node->ID ) ) {
 			continue;
 		}
-		if ( method_exists( $dp_lms_grade_repo, 'get_student_overall_average' ) ) {
+		if ( is_array( $dp_lms_teacher_course_ids ) ) {
+			// Teacher view: count and average only the courses this teacher teaches.
+			$dp_lms_scope_repo                 = isset( $dp_lms_enroll_repo ) ? $dp_lms_enroll_repo : new DP_LMS_EnrollmentRepository();
+			$dp_lms_scoped_ids                 = array_intersect( $dp_lms_scope_repo->get_enrolled_course_ids_by_student( $dp_lms_student_node->ID ), $dp_lms_teacher_course_ids );
+			$dp_lms_student_node->course_count = count( $dp_lms_scoped_ids );
+			$dp_lms_student_node->avg_grade    = $dp_lms_grade_repo->get_student_average_for_courses( (int) $dp_lms_student_node->ID, $dp_lms_scoped_ids );
+		} elseif ( method_exists( $dp_lms_grade_repo, 'get_student_overall_average' ) ) {
 			$dp_lms_student_node->avg_grade = $dp_lms_grade_repo->get_student_overall_average( (int) $dp_lms_student_node->ID );
 		}
 	}
@@ -114,6 +122,7 @@ $dp_lms_all_courses = ! empty( $dp_lms_enroll_courses ) ? $dp_lms_enroll_courses
 		</a>
 	</div>
 
+	<?php if ( current_user_can( 'manage_options' ) ) : ?>
 	<!-- III. ENROLL STUDENT CONTROL LAYER -->
 	<div class="dp-enroll-form-wrap">
 		<h3 class="dp-enroll-form-heading dp-accent-text">➕ <?php echo esc_html__( 'Enroll Student in Course', 'voltora-academy-for-divi' ); ?></h3>
@@ -151,6 +160,7 @@ $dp_lms_all_courses = ! empty( $dp_lms_enroll_courses ) ? $dp_lms_enroll_courses
 			<input type="submit" name="admin_enroll_student" value="<?php echo esc_attr__( 'Enroll', 'voltora-academy-for-divi' ); ?>" class="dp-lms-button primary dp-enroll-form-submit">
 		</form>
 	</div>
+	<?php endif; ?>
 	<!-- IV. ENROLLED STUDENTS DATA TABLE -->
 	<?php if ( ! empty( $dp_lms_students ) ) : ?>
 		<table class="wp-list-table widefat fixed striped dp-table" id="dp-student-table">
@@ -209,8 +219,7 @@ $dp_lms_all_courses = ! empty( $dp_lms_enroll_courses ) ? $dp_lms_enroll_courses
 								// Decoupled Data Hydration Loop leveraging Repositories instead of Raw Queries.
 								$dp_lms_drilldown_enrollments = array();
 								if ( class_exists( 'DP_LMS_EnrollmentRepository' ) ) {
-									// Check if we're in the Pro version context where enhanced features are available.
-									// This is handled through proper hook registration and service layer injection.
+									// Load this student's enrollments through the repository.
 									$dp_lms_drilldown_enroll_repo = new DP_LMS_EnrollmentRepository();
 									$dp_lms_drilldown_enrollments = $dp_lms_drilldown_enroll_repo->get_student_enrollments( $dp_lms_user_id );
 								}

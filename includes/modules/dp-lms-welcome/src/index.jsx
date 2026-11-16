@@ -59,9 +59,9 @@ const WelcomeModuleEdit = ({ attrs, elements, id, name }) => (
     classnamesFunction={moduleClassnames}
   >
     {elements.styleComponents({ attrName: 'module' })}
-    <div className="dp-lms-welcome-builder-placeholder" style={{ padding: '40px 20px', textAlign: 'center', border: '3px dashed #00c853', borderRadius: '8px', backgroundColor: 'rgba(0, 200, 83, 0.05)' }}>
-      <h3 style={{ color: '#00c853', margin: '0 0 12px 0' }}>Voltora Onboarding Welcome</h3>
-      <p style={{ margin: '0', color: '#666', fontSize: '15px' }}>
+    <div className="dp-lms-welcome-builder-placeholder">
+      <h3>Voltora Onboarding Welcome</h3>
+      <p>
         The Welcome module will be displayed beautifully on the live frontend.
       </p>
     </div>

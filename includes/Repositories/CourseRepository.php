@@ -64,7 +64,7 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 
 				$filtered_course = apply_filters( 'dp_lms_get_course_hydration', $course );
 
-				// Fail-safe protection layer to guarantee compliance with strict human review guidelines.
+				// Use the filtered course only if the filter returned an object.
 				if ( ! empty( $filtered_course ) && is_object( $filtered_course ) ) {
 					$course = $filtered_course;
 				} else {
@@ -113,7 +113,7 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 			// phpcs:enable
 
 			if ( $course ) {
-				// Provide a generic injection point for premium feature hydration out of core views.
+				// Filter so extensions can add fields to the course object before it is cached.
 				$course = apply_filters( 'dp_lms_get_course_hydration', $course );
 				wp_cache_set( $cache_key, $course, 'voltora_academy', HOUR_IN_SECONDS );
 			}
@@ -188,6 +188,9 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 
 		$sanitized = apply_filters( 'dp_lms_create_course_sanitize_data', $sanitized, $data );
 
+		if ( '' === $sanitized['slug'] ) {
+			$sanitized['slug'] = sanitize_title( $sanitized['title'] );
+		}
 		$sanitized['slug'] = $this->assert_unique_slug( $sanitized['slug'] );
 
 		$inserted = $this->wpdb->insert( $this->table_name, $sanitized );
@@ -219,7 +222,7 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 		if ( isset( $data['title'] ) ) {
 			$sanitized['title'] = sanitize_text_field( $data['title'] );
 		}
-		if ( isset( $data['slug'] ) ) {
+		if ( isset( $data['slug'] ) && '' !== sanitize_title( $data['slug'] ) ) {
 			$sanitized['slug'] = $this->assert_unique_slug( sanitize_title( $data['slug'] ), $course_id );
 		}
 		if ( isset( $data['category'] ) ) {

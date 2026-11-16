@@ -130,6 +130,33 @@ class DP_LMS_GradeRepository extends DP_LMS_BaseRepository {
 		return $avg;
 	}
 	/**
+	 * Average grade for a student, limited to the given courses.
+	 *
+	 * @param int   $student_id WordPress user id.
+	 * @param int[] $course_ids Course ids to include.
+	 * @return int Rounded percent, or 0 if none.
+	 */
+	public function get_student_average_for_courses( $student_id, array $course_ids ) {
+		$student_id = absint( $student_id );
+		$course_ids = array_values( array_filter( array_map( 'absint', $course_ids ) ) );
+		if ( $student_id <= 0 || empty( $course_ids ) ) {
+			return 0;
+		}
+
+		$wpdb = $this->wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$raw = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT AVG(g.grade) FROM %i g JOIN %i m ON g.module_id = m.id WHERE g.student_id = %d AND m.course_id IN (' . implode( ',', array_fill( 0, count( $course_ids ), '%d' ) ) . ')',
+				array_merge( array( $this->table_name, $wpdb->prefix . 'dp_lms_modules', $student_id ), $course_ids )
+			)
+		);
+		// phpcs:enable
+
+		return ( null !== $raw && '' !== $raw ) ? (int) round( (float) $raw ) : 0;
+	}
+	/**
 	 * Record or update a student evaluation performance metrics log entry.
 	 *
 	 * @param array $data Structural initialization properties containing scores datasets.
@@ -189,52 +216,6 @@ class DP_LMS_GradeRepository extends DP_LMS_BaseRepository {
         // phpcs:enable
 
 		return false;
-	}
-	/**
-	 * Retrieve the grade change history for a specific student.
-	 *
-	 * @param int $student_id The WordPress user ID for the student.
-	 * @return array Grade history records for the student.
-	 */
-	public function get_grade_history_by_student( $student_id ): array {
-		$student_id = absint( $student_id );
-		if ( empty( $student_id ) ) {
-			return array();
-		}
-
-		$wpdb = $this->wpdb;
-
-		// Pull data across audit structures cleanly.
-		$modules_table = $wpdb->prefix . 'dp_lms_modules';
-		$users_table   = $wpdb->prefix . 'users';
-		$history_table = $wpdb->prefix . 'dp_lms_grade_history';
-
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		// Verify table structure matches before executing log retrieval.
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $history_table ) ) !== $history_table ) {
-            // phpcs:enable
-			return array();
-		}
-
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT h.*, m.title as module_title, u.display_name as changed_by_name
-            FROM %i h
-            LEFT JOIN %i m ON h.module_id = m.id
-            LEFT JOIN %i u ON h.changed_by = u.ID
-            WHERE h.student_id = %d
-            ORDER BY h.altered_at DESC',
-				$history_table,
-				$modules_table,
-				$users_table,
-				$student_id
-			),
-			ARRAY_A
-		);
-        // phpcs:enable
-
-		return is_array( $results ) ? $results : array();
 	}
 	/**
 	 * Purge grade cache entries after update/insert.

@@ -203,3 +203,38 @@
     min-height: 50vh !important;
   }
 }
+/* Visual Builder placeholder (static; no inline styles) */
+.dp-lms-welcome-builder-placeholder {
+  padding: 40px 20px;
+  text-align: center;
+  border: 3px dashed #00c853;
+  border-radius: 8px;
+  background-color: rgba(0, 200, 83, 0.05);
+}
+.dp-lms-welcome-builder-placeholder h3 {
+  color: #00c853;
+  margin: 0 0 12px 0;
+}
+.dp-lms-welcome-builder-placeholder p {
+  margin: 0;
+  color: #666;
+  font-size: 15px;
+}
+
+/* Visual Builder placeholder (static; no inline styles) */
+.dp-lms-welcome-builder-placeholder {
+  padding: 40px 20px;
+  text-align: center;
+  border: 3px dashed #00c853;
+  border-radius: 8px;
+  background-color: rgba(0, 200, 83, 0.05);
+}
+.dp-lms-welcome-builder-placeholder h3 {
+  color: #00c853;
+  margin: 0 0 12px 0;
+}
+.dp-lms-welcome-builder-placeholder p {
+  margin: 0;
+  color: #666;
+  font-size: 15px;
+}

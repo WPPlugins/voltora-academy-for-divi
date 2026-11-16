@@ -41,27 +41,26 @@ class EnrollmentService {
 	 * @param array $payload Registration and optional enrollment data.
 	 */
 	public function register_lms_student( $payload ) {
-		$user = get_user_by( 'email', $payload['user_email'] );
-
-		if ( $user ) {
-			$user_id = $user->ID;
-		} else {
-			$user_id = wp_create_user(
-				$payload['user_email'],
-				$payload['user_pass'],
-				$payload['user_email']
-			);
-
-			if ( is_wp_error( $user_id ) ) {
-				return $user_id;
-			}
-
-			$user = new \WP_User( $user_id );
-			$user->set_role( 'dp_student' );
+		if ( email_exists( $payload['user_email'] ) ) {
+			return new \WP_Error( 'dp_lms_email_exists', __( 'This email is already registered. Please log in to continue.', 'voltora-academy-for-divi' ) );
+		}
+		$user_id = wp_insert_user(
+			array(
+				'user_login' => $payload['user_email'],
+				'user_email' => $payload['user_email'],
+				'user_pass'  => $payload['user_pass'],
+				'role'       => 'dp_student',
+			)
+		);
+		if ( is_wp_error( $user_id ) ) {
+			return $user_id;
 		}
 
-		if ( ! empty( $payload['course_id'] ) ) {
-			$this->enroll_student( $user_id, $payload['course_id'] );
+		// Legacy (no-JS) register form. Same hooks as the AJAX handler in includes/renderers/register.php.
+		$course_id = ! empty( $payload['course_id'] ) ? absint( $payload['course_id'] ) : 0;
+		if ( $course_id && apply_filters( 'dp_lms_can_enroll_from_request', true, $course_id, $user_id, 'legacy_register' ) ) {
+			$this->enroll_student( $user_id, $course_id );
+			do_action( 'dp_lms_after_request_enrollment', $course_id, $user_id, 'legacy_register' );
 		}
 
 		return $user_id;
@@ -106,10 +105,9 @@ class EnrollmentService {
 				'student_id'          => $user_id,
 				'enrolled_at'         => current_time( 'mysql' ),
 				'progress_percentage' => 0,
-				'cert_id'             => null,
 				'status'              => 'active',
 			),
-			array( '%d', '%d', '%s', '%d', '%s', '%s' )
+			array( '%d', '%d', '%s', '%d', '%s' )
 		);
 		// phpcs:enable
 

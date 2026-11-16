@@ -90,6 +90,12 @@ do_action( 'dp_lms_admin_dashboard_utility_panels', $dp_lms_courses );
 
 		<div class="dp-lms-admin-header">
 			<h1 class="wp-heading-inline"><?php echo esc_html__( 'Academy Management Dashboard', 'voltora-academy-for-divi' ); ?></h1>
+			<?php
+			if ( function_exists( 'dp_lms_render_admin_flash_notice' ) ) {
+				dp_lms_render_admin_flash_notice();
+			}
+			do_action( 'dp_lms_admin_dashboard_notices' );
+			?>
 
 			<!-- Administrative Control Row Grid Layout. -->
 			<div class="dp-lms-action-header-row dp-lms-nav-bar">
@@ -352,6 +358,7 @@ do_action( 'dp_lms_admin_dashboard_utility_panels', $dp_lms_courses );
 
 									<?php do_action( 'dp_lms_admin_dashboard_student_panel_actions', $dp_lms_course_arr ); ?>
 
+									<?php if ( current_user_can( 'manage_options' ) ) : ?>
 									<!-- Core Quick Enrollment Form Matrix — Using the verified 'dp_student' role configuration. -->
 									<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=voltora-academy-for-divi' ) ); ?>" class="dp-enroll-form">
 										<?php wp_nonce_field( 'dp_lms_enroll_student_' . $dp_lms_course_id, 'dp_enroll_nonce' ); ?>
@@ -378,6 +385,7 @@ do_action( 'dp_lms_admin_dashboard_utility_panels', $dp_lms_courses );
 
 										<input type="submit" name="enroll_student_submit" value="<?php echo esc_attr__( 'Enroll', 'voltora-academy-for-divi' ); ?>" class="dp-lms-button primary dp-enroll-submit">
 									</form>
+									<?php endif; ?>
 								</div>
 
 							</div> <!-- Closes .dp-accordion-grid. -->

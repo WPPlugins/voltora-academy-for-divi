@@ -23,8 +23,7 @@ $dp_lms_courses      = isset( $data['courses'] ) ? $data['courses'] : array();
 $dp_lms_all_cats     = isset( $data['all_cats'] ) ? $data['all_cats'] : array();
 $dp_lms_teacher_name = isset( $data['teacher_name'] ) ? $data['teacher_name'] : '';
 
-$dp_lms_base_slug = isset( $data['base_slug'] ) ? sanitize_key( $data['base_slug'] ) : 'voltora-
-academy-pro';
+$dp_lms_base_slug = isset( $data['base_slug'] ) ? sanitize_key( $data['base_slug'] ) : 'voltora-academy-for-divi';
 
 // FAILSAFE DATA HYDRATION: If the pipeline data packet is dropped, request clean data layers safely.
 if ( empty( $dp_lms_all_cats ) && class_exists( 'DP_LMS_CategoryRepository' ) ) {

@@ -222,42 +222,4 @@ class DP_LMS_TeacherRepository extends DP_LMS_BaseRepository {
 
 		return is_array( $results ) ? $results : array();
 	}
-	/**
-	 * Retrieve historical evaluation audit overrides recorded for an instructor profile.
-	 *
-	 * @param int $teacher_id The teacher's user ID.
-	 */
-	public function get_teacher_grade_alterations( $teacher_id ): array {
-		$teacher_id = absint( $teacher_id );
-		if ( empty( $teacher_id ) ) {
-			return array();
-		}
-
-		$wpdb        = $this->wpdb;
-		$audit_table = $wpdb->prefix . 'dp_lms_audit_log';
-		$users_table = $wpdb->prefix . 'users';
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $audit_table ) ) !== $audit_table ) {
-			// phpcs:enable
-			return array();
-		}
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT al.*, u.display_name as changed_by
-            FROM %i al
-            LEFT JOIN %i u ON al.user_id = u.ID
-            WHERE al.action = 'Grade Overwrite' AND al.details LIKE %s
-            ORDER BY al.recorded_at DESC LIMIT 5",
-				$audit_table,
-				$users_table,
-				'%' . $wpdb->esc_like( 'Teacher ID: ' . $teacher_id ) . '%'
-			)
-		);
-		// phpcs:enable
-
-		return is_array( $results ) ? $results : array();
-	}
 }

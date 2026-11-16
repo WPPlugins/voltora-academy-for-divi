@@ -136,7 +136,7 @@ function dp_lms_render_account_portal() {
 						$enroll_repo = new DP_LMS_EnrollmentRepository();
 						$course_repo = new DP_LMS_CourseRepository();
 
-						// Full roster for Pro sidebar filters (accomplishments) — existing method unchanged.
+						// All enrolled course IDs (any status), for sidebar filters.
 						$enrolled_course_ids = $enroll_repo->get_enrolled_course_ids_by_student( $user_id );
 
 						// Current Courses / My Courses: active enrollments via repository, then open window only.
@@ -156,6 +156,22 @@ function dp_lms_render_account_portal() {
 								'url'   => site_url( '/courses/' . $course_row->slug ),
 							);
 						}
+
+						// Completed courses stay visible (status 'completed' at 100%); no window check for finished work.
+						$completed_links = array();
+						foreach ( $enroll_repo->get_student_enrollments( $user_id ) as $dp_lms_enr_row ) {
+							if ( 'completed' !== ( $dp_lms_enr_row['status'] ?? '' ) ) {
+								continue;
+							}
+							$course_row = $course_repo->get_course_by_id( (int) $dp_lms_enr_row['course_id'] );
+							if ( $course_row ) {
+								$current_enrolled_ids[] = (int) $course_row->id;
+								$completed_links[]      = array(
+									'label' => $course_row->title,
+									'url'   => site_url( '/courses/' . $course_row->slug ),
+								);
+							}
+						}
 					}
 
 					$sidebar_menu['current_courses'] = array(
@@ -168,6 +184,13 @@ function dp_lms_render_account_portal() {
 							),
 						),
 					);
+
+					if ( ! empty( $completed_links ) ) {
+						$sidebar_menu['completed_courses'] = array(
+							'heading' => __( '✅ Completed Courses', 'voltora-academy-for-divi' ),
+							'links'   => $completed_links,
+						);
+					}
 
 					// Establish base local core tracking menus first.
 					$wc_links = array();

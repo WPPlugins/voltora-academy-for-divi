@@ -33,7 +33,7 @@ class DP_LMS_Onboarding_Router {
 
 	/**
 	 * Captures registration targets and paths users directly to the introductory landing experience.
-	 * Explicitly avoids automatic login mechanisms to comply with strict WordPress security manual audits.
+	 * Does not log the new user in.
 	 *
 	 * @param int $user_id The newly generated subscriber profile identity record key.
 	 */
@@ -51,10 +51,6 @@ class DP_LMS_Onboarding_Router {
 		$auto_enroll_id = isset( $_REQUEST['auto_enroll'] ) ? absint( wp_unslash( $_REQUEST['auto_enroll'] ) ) : 0;
 		$redirect_to    = isset( $_REQUEST['redirect_to'] ) ? esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ) ) : '';
 
-		if ( $auto_enroll_id > 0 ) {
-			update_user_meta( $user_id, '_dp_lms_pending_enroll', $auto_enroll_id );
-		}
-
 		// Post-login must go to the student portal, never back through Welcome.
 		// Welcome is only the immediate post-register screen below.
 		$portal_url = site_url( '/my-account/' );
@@ -71,18 +67,6 @@ class DP_LMS_Onboarding_Router {
 		if ( wp_doing_ajax() ) {
 			return;
 		}
-
-		// Channel profiles directly into the custom introduction view workspace before login execution.
-		$welcome_url = add_query_arg(
-			array(
-				'user_context' => $user_id,
-				'flow'         => 'welcome',
-			),
-			site_url( '/welcome' )
-		);
-
-		wp_safe_redirect( $welcome_url );
-		exit;
 	}
 	/**
 	 * Automatically processes enrollment tracking rules using the repository layer post manual user authentication.

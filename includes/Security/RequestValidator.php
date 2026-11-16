@@ -66,7 +66,7 @@ class DP_LMS_RequestValidator {
 	 */
 	public static function verify_admin_action_safetynet(): void {
 		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_dp_lms_courses' ) ) {
-			wp_die( esc_html__( 'Unauthorized permission context.', 'voltora-academy-for-divi' ) );
+			wp_die( esc_html__( 'Unauthorized permission context.', 'voltora-academy-for-divi' ), 403 );
 		}
 	}
 
@@ -217,7 +217,7 @@ class DP_LMS_RequestValidator {
 			$module_id  = absint( wp_unslash( $_GET['id'] ) );
 			$quiz_nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 			if ( wp_verify_nonce( $quiz_nonce, 'dp_lms_add_question_' . $module_id ) ) {
-				$raw_options = isset( $_POST['q_options'] ) ? sanitize_text_field( wp_unslash( $_POST['q_options'] ) ) : '';
+				$raw_options = isset( $_POST['q_options'] ) ? sanitize_textarea_field( wp_unslash( $_POST['q_options'] ) ) : '';
 				$options_arr = array_filter( array_map( 'sanitize_text_field', explode( "\n", str_replace( "\r", '', $raw_options ) ) ) );
 
 				$context['action']    = 'add_question';

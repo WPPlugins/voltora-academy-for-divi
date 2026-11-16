@@ -123,7 +123,7 @@ resolved.',
 		$posted_course_id = isset( $_POST['course_id'] ) ? absint( wp_unslash( $_POST['course_id'] ) ) : 0;
 		$enroll_nonce     = isset( $_POST['enroll_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['enroll_nonce'] ) ) : '';
 
-		if ( $posted_course_id && wp_verify_nonce( $enroll_nonce, 'dp_lms_enroll_free_' . $posted_course_id ) ) {
+		if ( $posted_course_id && wp_verify_nonce( $enroll_nonce, 'dp_lms_enroll_free_' . $posted_course_id ) && apply_filters( 'dp_lms_can_enroll_from_request', true, $posted_course_id, get_current_user_id(), 'hub_free' ) ) {
 			if ( class_exists( 'DP_LMS_EnrollmentService' ) ) {
 				$enrollment_service = new DP_LMS_EnrollmentService();
 				$result             = $enrollment_service->enroll_student(
@@ -132,6 +132,7 @@ resolved.',
 				);
 
 				if ( ! is_wp_error( $result ) ) {
+					do_action( 'dp_lms_after_request_enrollment', $posted_course_id, get_current_user_id(), 'hub_free' );
 					wp_safe_redirect( add_query_arg( array(), home_url( $wp->request ) ) );
 					exit;
 				}
@@ -179,7 +180,7 @@ function dp_lms_render_hub_guest_view( $course_id, $course_name, $category, $des
 					<p><?php esc_html_e( "You've already registered! Enroll in this course to unlock the full curriculum and track your progress.", 'voltora-academy-for-divi' ); ?></p>
 				<?php else : ?>
 					<div class="dp-widget-icon-cap" aria-hidden="true">🎓</div>
-					<p><?php esc_html_e( 'Create an account to track your progress, access resources, and earn your certificate.', 'voltora-academy-for-divi' ); ?></p>
+					<p><?php esc_html_e( 'Create an account to track your progress and access course lessons.', 'voltora-academy-for-divi' ); ?></p>
 				<?php endif; ?>
 			</div>
 			<div>
@@ -195,7 +196,7 @@ function dp_lms_render_hub_guest_view( $course_id, $course_name, $category, $des
 				<span class="dp-lms-badge"><?php echo esc_html( $category ); ?></span>
 				<h1><?php echo esc_html( $course_name ); ?></h1>
 				<?php
-				// Neutral extension point for Pro average rating (and future meta).
+				// Extension point for extra course header meta.
 				if ( ! empty( $course_id ) ) {
 					do_action( 'dp_lms_course_title_header_append', (int) $course_id );
 				}
@@ -527,9 +528,7 @@ function dp_lms_render_hub_student_view( $course_id, $course_name, $category, $d
 						<?php esc_html_e( 'Course Completed!', 'voltora-academy-for-divi' ); ?>
 					</p>
 				<?php endif; ?>
-				<div class="dp-lms-widget-rating">
-					<?php do_action( 'dp_lms_course_hub_footer_append', $course_id, $user_id, $progress_percentage, $next_up_index ); ?>
-				</div>
+				<?php do_action( 'dp_lms_course_hub_footer_append', $course_id, $user_id, $progress_percentage, $next_up_index ); ?>
 			</div>
 
 			<?php
