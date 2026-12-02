@@ -2,6 +2,7 @@
 	"name": "dp/lms-welcome",
 	"title": "Voltora Onboarding Welcome",
 	"category": "module",
+	"moduleIcon": "dp/icon-lms-welcome",
 	"moduleClassName": "dp_lms_welcome",
 	"moduleOrderClassName": "dp_lms_welcome",
 	"attributes": {

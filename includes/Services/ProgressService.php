@@ -393,6 +393,11 @@ class DP_LMS_ProgressService {
 			return false;
 		}
 
+		// Progress is recorded only for students who may use the course (course staff excepted).
+		if ( ! user_can( $user_id, 'manage_dp_lms_courses' ) && class_exists( 'DP_LMS_EnrollmentRepository' ) && ! ( new DP_LMS_EnrollmentRepository() )->student_can_access_course( $user_id, $course_id ) ) {
+			return false;
+		}
+
 		// 1. Record structural tracking change via repository mutation boundaries.
 		$logged = $this->enrollment_repo->log_progress_history( $user_id, $course_id, $item_id, 'module' );
 		if ( ! $logged ) {

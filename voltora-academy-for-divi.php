@@ -3,7 +3,7 @@
  * Plugin Name: Voltora Academy for Divi
  * Plugin URI: https://divi-power.com/voltora-academy/
  * Description: A lightweight learning management system built natively for Divi 5. Create unlimited courses, lessons, quizzes, and track student progress.
- * Version:     1.0.1
+ * Version:     1.0.2
  * Requires at least: 7.0
  * Requires PHP: 7.4
  * Author:      DiviPower
@@ -29,26 +29,6 @@ function dp_lms_is_divi5_active() {
 }
 
 /**
- * Activation guard: refuse activation unless Divi 5 is active.
- */
-function dp_lms_require_divi5_on_activation() {
-	if ( dp_lms_is_divi5_active() ) {
-		return;
-	}
-
-	deactivate_plugins( plugin_basename( __FILE__ ) );
-	wp_die(
-		esc_html__( 'Voltora Academy for Divi requires Divi 5 (the Divi 5 theme or the Divi Builder plugin with Divi 5). Activate Divi 5, then activate this plugin again.', 'voltora-academy-for-divi' ),
-		esc_html__( 'Divi 5 required', 'voltora-academy-for-divi' ),
-		array(
-			'response'  => 403,
-			'back_link' => true,
-		)
-	);
-}
-register_activation_hook( __FILE__, 'dp_lms_require_divi5_on_activation' );
-
-/**
  * Admin notice when Divi 5 is not active (for example after switching to Divi 4).
  * Runs on admin_notices, when theme and plugin functions are loaded. The Divi 5 modules are
  * simply not loaded in that case (see dp_lms_load_divi5_modules()), so there is no fatal.
@@ -58,7 +38,7 @@ function dp_lms_render_divi5_required_notice() {
 		return;
 	}
 
-	echo '<div class="notice notice-error"><p>' . esc_html__( 'Voltora Academy for Divi requires Divi 5. Its Divi modules stay off until Divi 5 (the theme or the Divi Builder plugin) is active.', 'voltora-academy-for-divi' ) . '</p></div>';
+	echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Voltora Academy for Divi requires Divi 5. Its Divi modules stay off until Divi 5 (the theme or the Divi Builder plugin) is active.', 'voltora-academy-for-divi' ) . '</p></div>';
 }
 add_action( 'admin_notices', 'dp_lms_render_divi5_required_notice' );
 
@@ -192,11 +172,15 @@ function dp_lms_core_activate_plugin() {
 register_activation_hook( __FILE__, 'dp_lms_core_activate_plugin' );
 
 /**
- * Runtime Page Builder and Block Generation.
- * Enforces strict Divi 5 layout tree encapsulation for Welcome/Register.
+ * Create the Voltora pages (Welcome, Courses, Register, My Account) when Divi 5 is active.
+ * Runs on activation and, if Divi 5 was not active then, once on admin_init after Divi 5 is turned on.
+ * Never deletes a page: a page is created only when no published page is recorded for it and
+ * none exists at its slug. Created page IDs are recorded by slug for uninstall. An existing
+ * Welcome or Courses page without its Voltora module, or an unpublished page holding one of the
+ * slugs, is listed for an admin notice. Provisioning is marked done only when all four pages exist.
  */
 function voltora_lms_ensure_divi5_pages() {
-	if ( '1' === get_option( 'voltora_lms_pages_provisioned' ) ) {
+	if ( '1' === get_option( 'voltora_lms_pages_provisioned' ) || ! dp_lms_is_divi5_active() ) {
 		return;
 	}
 
@@ -205,99 +189,246 @@ function voltora_lms_ensure_divi5_pages() {
 		$tracked_page_ids = array();
 	}
 
-	// 1. Welcome page (Divi 5 block).
-	$welcome_page = get_page_by_path( 'welcome', OBJECT, 'page' );
-	if ( $welcome_page instanceof WP_Post ) {
-		wp_delete_post( $welcome_page->ID, true );
-	}
+	$module_markers  = voltora_lms_page_module_markers();
+	$reused_page_ids = array();
+	$all_pages_exist = true;
+	$created_page    = false;
 
-	$welcome_content = "<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n<!-- wp:dp/lms-welcome /-->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->";
-
-	$welcome_id = wp_insert_post(
-		array(
-			'post_title'   => 'Welcome',
-			'post_name'    => 'welcome',
-			'post_content' => $welcome_content,
-			'post_status'  => 'publish',
-			'post_type'    => 'page',
-		)
+	$pages = array(
+		'welcome'    => array(
+			'title'   => 'Welcome',
+			'content' => "<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n<!-- wp:dp/lms-welcome /-->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->",
+		),
+		'courses'    => array(
+			'title'   => 'Courses',
+			'content' => "<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n<!-- wp:dp/lms-course-catalog /-->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->",
+		),
+		'register'   => array(
+			'title'   => 'Register',
+			'content' => "<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n<!-- voltora_lms_registration_anchor -->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->",
+		),
+		'my-account' => array(
+			'title'   => 'My Account',
+			'content' => "<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->",
+		),
 	);
 
-	if ( $welcome_id && ! is_wp_error( $welcome_id ) ) {
-		$tracked_page_ids[] = $welcome_id;
-		update_post_meta( $welcome_id, '_et_pb_use_builder', 'on' );
-	}
+	foreach ( $pages as $slug => $page ) {
+		if ( voltora_lms_recorded_page_exists( $slug, $tracked_page_ids ) ) {
+			continue;
+		}
 
-	// 2. Courses page - uses Divi 5 module block.
-	$courses_page = get_page_by_path( 'courses', OBJECT, 'page' );
-	if ( $courses_page instanceof WP_Post ) {
-		wp_delete_post( $courses_page->ID, true );
-	}
+		// A published page already at this slug is used as is and not recorded, so uninstall leaves it alone.
+		$existing_page = get_page_by_path( $slug, OBJECT, 'page' );
+		if ( $existing_page instanceof WP_Post && 'publish' === $existing_page->post_status ) {
+			if ( isset( $module_markers[ $slug ] ) && false === strpos( $existing_page->post_content, $module_markers[ $slug ] ) ) {
+				$reused_page_ids[ $slug ] = $existing_page->ID;
+			}
+			continue;
+		}
 
-	$courses_content = "<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n<!-- wp:dp/lms-course-catalog /-->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->";
+		// An unpublished page holding this slug is left alone; the admin is asked to publish it or change its URL.
+		if ( $existing_page instanceof WP_Post && 'trash' !== $existing_page->post_status ) {
+			$reused_page_ids[ $slug ] = $existing_page->ID;
+			$all_pages_exist          = false;
+			continue;
+		}
 
-	$courses_id = wp_insert_post(
-		array(
-			'post_title'   => 'Courses',
-			'post_name'    => 'courses',
-			'post_content' => $courses_content,
-			'post_status'  => 'publish',
-			'post_type'    => 'page',
-		)
-	);
-
-	if ( $courses_id && ! is_wp_error( $courses_id ) ) {
-		$tracked_page_ids[] = $courses_id;
-		update_post_meta( $courses_id, '_et_pb_use_builder', 'on' );
-	}
-	// 3. Register page.
-	$register_page = get_page_by_path( 'register', OBJECT, 'page' );
-	if ( $register_page instanceof WP_Post ) {
-		wp_delete_post( $register_page->ID, true );
-	}
-
-	$register_content = "<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n<!-- voltora_lms_registration_anchor -->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->";
-
-	$register_id = wp_insert_post(
-		array(
-			'post_title'   => 'Register',
-			'post_name'    => 'register',
-			'post_content' => $register_content,
-			'post_status'  => 'publish',
-			'post_type'    => 'page',
-		)
-	);
-
-	if ( $register_id && ! is_wp_error( $register_id ) ) {
-		$tracked_page_ids[] = $register_id;
-		update_post_meta( $register_id, '_et_pb_use_builder', 'on' );
-	}
-
-	// 4. My Account page (unchanged).
-	$my_account_page = get_page_by_path( 'my-account', OBJECT, 'page' );
-	if ( ! $my_account_page ) {
-		$my_account_id = wp_insert_post(
+		$page_id = wp_insert_post(
 			array(
-				'post_title'   => 'My Account',
-				'post_name'    => 'my-account',
-				'post_content' => "<!-- wp:divi/section -->\n<!-- wp:divi/row -->\n<!-- wp:divi/column -->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section -->",
+				'post_title'   => $page['title'],
+				'post_name'    => $slug,
+				'post_content' => $page['content'],
 				'post_status'  => 'publish',
 				'post_type'    => 'page',
 			)
 		);
 
-		if ( $my_account_id && ! is_wp_error( $my_account_id ) ) {
-			update_post_meta( $my_account_id, '_et_pb_use_builder', 'on' );
-			$tracked_page_ids[] = $my_account_id;
+		if ( $page_id && ! is_wp_error( $page_id ) ) {
+			if ( isset( $tracked_page_ids[ $slug ] ) ) {
+				// Keep the replaced record so uninstall still removes that page too.
+				$tracked_page_ids[] = $tracked_page_ids[ $slug ];
+			}
+			$tracked_page_ids[ $slug ] = $page_id;
+			update_post_meta( $page_id, '_et_pb_use_builder', 'on' );
+			$created_page = true;
+		} else {
+			// Left unprovisioned so the next admin page load tries again.
+			$all_pages_exist = false;
 		}
 	}
 
 	update_option( 'voltora_lms_created_page_ids', $tracked_page_ids );
-	update_option( 'voltora_lms_pages_provisioned', '1' );
+	voltora_lms_save_reused_page_ids( $reused_page_ids );
+	if ( $all_pages_exist ) {
+		update_option( 'voltora_lms_pages_provisioned', '1' );
+	}
 
-	flush_rewrite_rules( false );
+	if ( $created_page || $all_pages_exist ) {
+		flush_rewrite_rules( false );
+	}
 }
 register_activation_hook( __FILE__, 'voltora_lms_ensure_divi5_pages' );
+
+/**
+ * Whether a published page recorded by this plugin exists for a slug.
+ * Checks the slug key first, then older unkeyed records by the page's slug.
+ *
+ * @param string $slug             Page slug.
+ * @param array  $tracked_page_ids Recorded page IDs (option voltora_lms_created_page_ids).
+ * @return bool
+ */
+function voltora_lms_recorded_page_exists( $slug, $tracked_page_ids ) {
+	if ( isset( $tracked_page_ids[ $slug ] ) ) {
+		$recorded_page = get_post( absint( $tracked_page_ids[ $slug ] ) );
+		if ( $recorded_page instanceof WP_Post && 'page' === $recorded_page->post_type && 'publish' === $recorded_page->post_status ) {
+			return true;
+		}
+	}
+
+	foreach ( $tracked_page_ids as $key => $page_id ) {
+		if ( ! is_int( $key ) ) {
+			continue;
+		}
+		$recorded_page = get_post( absint( $page_id ) );
+		if ( $recorded_page instanceof WP_Post && 'page' === $recorded_page->post_type && 'publish' === $recorded_page->post_status && $slug === $recorded_page->post_name ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Create the Voltora pages once Divi 5 becomes active (for example after a Divi 4 to Divi 5 upgrade),
+ * without reactivating the plugin. Exits at once when the pages are already provisioned.
+ */
+function voltora_lms_maybe_provision_pages() {
+	$reused_page_ids = get_option( 'voltora_lms_reused_page_ids', array() );
+	if ( '1' === get_option( 'voltora_lms_pages_provisioned' ) && empty( $reused_page_ids ) ) {
+		return;
+	}
+
+	if ( ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+
+	if ( is_array( $reused_page_ids ) && ! empty( $reused_page_ids ) ) {
+		voltora_lms_refresh_reused_pages( $reused_page_ids );
+	}
+
+	voltora_lms_ensure_divi5_pages();
+}
+add_action( 'admin_init', 'voltora_lms_maybe_provision_pages' );
+
+/**
+ * Block markers of the Voltora module each auto-created page needs.
+ * Register is not listed: its form is added to any page at /register/ automatically.
+ *
+ * @return array Marker by page slug.
+ */
+function voltora_lms_page_module_markers() {
+	return array(
+		'welcome' => 'wp:dp/lms-welcome',
+		'courses' => 'wp:dp/lms-course-catalog',
+	);
+}
+
+/**
+ * Save the existing pages that are missing their Voltora module, or remove the record when there are none.
+ *
+ * @param array $reused_page_ids Page ID by slug.
+ */
+function voltora_lms_save_reused_page_ids( $reused_page_ids ) {
+	if ( empty( $reused_page_ids ) ) {
+		delete_option( 'voltora_lms_reused_page_ids' );
+		return;
+	}
+
+	update_option( 'voltora_lms_reused_page_ids', $reused_page_ids );
+}
+
+/**
+ * Drop resolved entries from the reused-pages list: the published page now has its module (or needs
+ * none), or a Voltora page is recorded for that slug. An unpublished page stays listed. When the page
+ * no longer sits at the slug, provisioning runs again so Voltora Academy can create its own page there.
+ *
+ * @param array $reused_page_ids Page ID by slug.
+ */
+function voltora_lms_refresh_reused_pages( $reused_page_ids ) {
+	$module_markers   = voltora_lms_page_module_markers();
+	$tracked_page_ids = get_option( 'voltora_lms_created_page_ids', array() );
+	if ( ! is_array( $tracked_page_ids ) ) {
+		$tracked_page_ids = array();
+	}
+
+	$remaining = array();
+	foreach ( $reused_page_ids as $slug => $page_id ) {
+		$page = get_post( absint( $page_id ) );
+		if ( ! $page instanceof WP_Post || 'page' !== $page->post_type || 'trash' === $page->post_status || $slug !== $page->post_name ) {
+			update_option( 'voltora_lms_pages_provisioned', '0' );
+			continue;
+		}
+
+		if ( 'publish' !== $page->post_status ) {
+			$remaining[ $slug ] = $page_id;
+			continue;
+		}
+
+		if ( ! isset( $module_markers[ $slug ] ) || false !== strpos( $page->post_content, $module_markers[ $slug ] ) || voltora_lms_recorded_page_exists( $slug, $tracked_page_ids ) ) {
+			continue;
+		}
+
+		$remaining[ $slug ] = $page_id;
+	}
+
+	if ( $remaining !== $reused_page_ids ) {
+		voltora_lms_save_reused_page_ids( $remaining );
+	}
+}
+
+/**
+ * Admin notice for each existing Welcome or Courses page that is missing its Voltora module, and for
+ * each unpublished page holding a Voltora page slug. Shown until resolved: the page is published (with
+ * its module where needed), moves to another URL, or a Voltora page is recorded for it.
+ */
+function voltora_lms_render_reused_pages_notice() {
+	$reused_page_ids = get_option( 'voltora_lms_reused_page_ids', array() );
+	if ( empty( $reused_page_ids ) || ! is_array( $reused_page_ids ) || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+
+	$messages = array(
+		'welcome' => __( 'A Welcome page already exists. Add the Voltora Onboarding Welcome module to it, or change its URL so Voltora Academy can create its own Welcome page.', 'voltora-academy-for-divi' ),
+		'courses' => __( 'A Courses page already exists. Add the Voltora Course Catalog module to it, or change its URL so Voltora Academy can create its own Courses page.', 'voltora-academy-for-divi' ),
+	);
+
+	$unpublished_messages = array(
+		'welcome'    => __( 'An unpublished Welcome page already exists. Publish it with the Voltora Onboarding Welcome module, or change its URL so Voltora Academy can create its own Welcome page.', 'voltora-academy-for-divi' ),
+		'courses'    => __( 'An unpublished Courses page already exists. Publish it with the Voltora Course Catalog module, or change its URL so Voltora Academy can create its own Courses page.', 'voltora-academy-for-divi' ),
+		'register'   => __( 'An unpublished Register page already exists. Publish it, or change its URL so Voltora Academy can create its own Register page.', 'voltora-academy-for-divi' ),
+		'my-account' => __( 'An unpublished My Account page already exists. Publish it, or change its URL so Voltora Academy can create its own My Account page.', 'voltora-academy-for-divi' ),
+	);
+
+	foreach ( $reused_page_ids as $slug => $page_id ) {
+		$page = get_post( absint( $page_id ) );
+		if ( ! $page instanceof WP_Post ) {
+			continue;
+		}
+
+		$message = '';
+		if ( 'publish' !== $page->post_status && isset( $unpublished_messages[ $slug ] ) ) {
+			$message = $unpublished_messages[ $slug ];
+		} elseif ( 'publish' === $page->post_status && isset( $messages[ $slug ] ) ) {
+			$message = $messages[ $slug ];
+		}
+
+		if ( '' !== $message ) {
+			echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
+		}
+	}
+}
+add_action( 'admin_notices', 'voltora_lms_render_reused_pages_notice' );
 /**
  * Render the Account Portal on the My Account page.
  * Handles Divi 5 + WooCommerce hook conflict.
@@ -1629,6 +1760,19 @@ function voltora_academy_register_divi5_visual_builder_assets() {
 				),
 			)
 		);
+		// Course Catalog builder stylesheet (Visual Builder app window only).
+		\ET\Builder\VisualBuilder\Assets\PackageBuildManager::register_package_build(
+			array(
+				'name'    => 'dp-lms-course-catalog-vb-style',
+				'version' => '1.0.0',
+				'style'   => array(
+					'src'                => plugin_dir_url( __FILE__ ) . 'includes/modules/dp-lms-course-catalog/styles.css',
+					'deps'               => array(),
+					'enqueue_top_window' => false,
+					'enqueue_app_window' => true,
+				),
+			)
+		);
 		// Welcome Module.
 		\ET\Builder\VisualBuilder\Assets\PackageBuildManager::register_package_build(
 			array(
@@ -1637,6 +1781,19 @@ function voltora_academy_register_divi5_visual_builder_assets() {
 				'script'  => array(
 					'src'                => plugin_dir_url( __FILE__ ) . 'includes/modules/dp-lms-welcome/visual-builder/build/voltora-welcome.js',
 					'deps'               => array( 'react', 'jquery', 'divi-module-library', 'divi-vendor-wp-hooks' ),
+					'enqueue_top_window' => false,
+					'enqueue_app_window' => true,
+				),
+			)
+		);
+		// Welcome Module builder stylesheet (Visual Builder app window only).
+		\ET\Builder\VisualBuilder\Assets\PackageBuildManager::register_package_build(
+			array(
+				'name'    => 'dp-lms-welcome-vb-style',
+				'version' => '1.0.0',
+				'style'   => array(
+					'src'                => plugin_dir_url( __FILE__ ) . 'includes/modules/dp-lms-welcome/styles.css',
+					'deps'               => array(),
 					'enqueue_top_window' => false,
 					'enqueue_app_window' => true,
 				),
@@ -1893,9 +2050,32 @@ function dp_lms_run_activation_lifecycle() {
 		);
 	}
 
-	flush_rewrite_rules();
+	update_option( 'dp_lms_flush_rewrite_rules', '1' );
 }
 register_activation_hook( __FILE__, 'dp_lms_run_activation_lifecycle' );
+
+/**
+ * Flush rewrite rules once, after init has registered the course routes.
+ */
+function dp_lms_maybe_flush_rewrite_rules() {
+	if ( '1' === get_option( 'dp_lms_flush_rewrite_rules' ) ) {
+		delete_option( 'dp_lms_flush_rewrite_rules' );
+		flush_rewrite_rules();
+	}
+}
+add_action( 'init', 'dp_lms_maybe_flush_rewrite_rules', 20 );
+
+/**
+ * Queue one rewrite flush when the plugin version changes, so updated sites get the course routes.
+ */
+function dp_lms_maybe_queue_flush_on_update() {
+	$dp_lms_plugin_data = get_file_data( __FILE__, array( 'Version' => 'Version' ) );
+	if ( get_option( 'dp_lms_version' ) !== $dp_lms_plugin_data['Version'] ) {
+		update_option( 'dp_lms_version', $dp_lms_plugin_data['Version'] );
+		update_option( 'dp_lms_flush_rewrite_rules', '1' );
+	}
+}
+add_action( 'admin_init', 'dp_lms_maybe_queue_flush_on_update' );
 
 /**
  * Force-run the activation routine on administration page loads to repair role capabilities.

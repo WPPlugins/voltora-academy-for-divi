@@ -190,6 +190,42 @@ class DP_LMS_EnrollmentRepository extends DP_LMS_BaseRepository {
 	}
 
 	/**
+	 * Whether a student may use a course: open its hub and lessons, take quizzes, record progress, save notes and bookmarks.
+	 * Central check for student entry points. Requires an enrollment row; extensions may restrict access through the
+	 * 'dp_lms_student_can_access_course' filter.
+	 *
+	 * @param int $student_id Student user ID.
+	 * @param int $course_id  Course ID.
+	 * @return bool
+	 */
+	public function student_can_access_course( $student_id, $course_id ): bool {
+		$student_id = absint( $student_id );
+		$course_id  = absint( $course_id );
+		if ( ! $student_id || ! $course_id ) {
+			return false;
+		}
+		$is_enrolled = in_array( $course_id, $this->get_enrolled_course_ids_by_student( $student_id ), true );
+		return (bool) apply_filters( 'dp_lms_student_can_access_course', $is_enrolled, $course_id, $student_id );
+	}
+
+	/**
+	 * Enrolled course IDs the student may still use (enrolled IDs passed through the course access filter).
+	 *
+	 * @param int $student_id Student user ID.
+	 * @return int[]
+	 */
+	public function get_accessible_course_ids_by_student( $student_id ): array {
+		$student_id = absint( $student_id );
+		$accessible = array();
+		foreach ( $this->get_enrolled_course_ids_by_student( $student_id ) as $course_id ) {
+			if ( apply_filters( 'dp_lms_student_can_access_course', true, absint( $course_id ), $student_id ) ) {
+				$accessible[] = absint( $course_id );
+			}
+		}
+		return $accessible;
+	}
+
+	/**
 	 * Course IDs for which the student has an active enrollment only.
 	 * Portal "Current Courses" / My Courses — does not alter get_enrolled_course_ids_by_student().
 	 *

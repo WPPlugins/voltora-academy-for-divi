@@ -245,9 +245,8 @@ class DpLmsCourseCatalog implements DependencyInterface {
 
 					$is_enrolled = false;
 					if ( is_user_logged_in() && class_exists( 'DP_LMS_EnrollmentRepository' ) ) {
-						$enroll_repo      = new \DP_LMS_EnrollmentRepository();
-						$enrollment_check = $enroll_repo->get_enrollment( get_current_user_id(), $course->id );
-						$is_enrolled      = ! empty( $enrollment_check );
+						$enroll_repo = new \DP_LMS_EnrollmentRepository();
+						$is_enrolled = $enroll_repo->student_can_access_course( get_current_user_id(), $course->id );
 					}
 
 					$course_slug = ! empty( $course->slug ) ? $course->slug : sanitize_title( $course->title );

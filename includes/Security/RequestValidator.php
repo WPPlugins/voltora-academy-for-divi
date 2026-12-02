@@ -90,9 +90,7 @@ class DP_LMS_RequestValidator {
 			return true;
 		}
 		if ( class_exists( 'DP_LMS_EnrollmentRepository' ) ) {
-			$enroll_repo  = new DP_LMS_EnrollmentRepository();
-			$enrolled_ids = $enroll_repo->get_enrolled_course_ids_by_student( $user_id );
-			return is_array( $enrolled_ids ) && in_array( $course_id, $enrolled_ids, true );
+			return ( new DP_LMS_EnrollmentRepository() )->student_can_access_course( $user_id, $course_id );
 		}
 		return false;
 	}

@@ -136,8 +136,8 @@ function dp_lms_render_account_portal() {
 						$enroll_repo = new DP_LMS_EnrollmentRepository();
 						$course_repo = new DP_LMS_CourseRepository();
 
-						// All enrolled course IDs (any status), for sidebar filters.
-						$enrolled_course_ids = $enroll_repo->get_enrolled_course_ids_by_student( $user_id );
+						// Enrolled course IDs the student may still use, for sidebar filters.
+						$enrolled_course_ids = $enroll_repo->get_accessible_course_ids_by_student( $user_id );
 
 						// Current Courses / My Courses: active enrollments via repository, then open window only.
 						$active_ids = array();
@@ -145,7 +145,7 @@ function dp_lms_render_account_portal() {
 							$active_ids = $enroll_repo->get_active_enrolled_course_ids_by_student( $user_id );
 						}
 
-						foreach ( (array) $active_ids as $cid ) {
+						foreach ( array_intersect( (array) $active_ids, $enrolled_course_ids ) as $cid ) {
 							$course_row = $course_repo->get_course_by_id( (int) $cid );
 							if ( ! $course_row || ! dp_lms_portal_course_window_is_open( $course_row ) ) {
 								continue;
@@ -160,7 +160,7 @@ function dp_lms_render_account_portal() {
 						// Completed courses stay visible (status 'completed' at 100%); no window check for finished work.
 						$completed_links = array();
 						foreach ( $enroll_repo->get_student_enrollments( $user_id ) as $dp_lms_enr_row ) {
-							if ( 'completed' !== ( $dp_lms_enr_row['status'] ?? '' ) ) {
+							if ( 'completed' !== ( $dp_lms_enr_row['status'] ?? '' ) || ! in_array( (int) $dp_lms_enr_row['course_id'], $enrolled_course_ids, true ) ) {
 								continue;
 							}
 							$course_row = $course_repo->get_course_by_id( (int) $dp_lms_enr_row['course_id'] );

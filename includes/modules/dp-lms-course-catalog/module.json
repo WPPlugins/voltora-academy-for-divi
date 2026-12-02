@@ -3,6 +3,7 @@
   "title": "Voltora Course Catalog",
   "titles": "Voltora Course Catalogs",
   "category": "module",
+  "moduleIcon": "dp/icon-lms-course-catalog",
   "moduleClassName": "dp-lms-course-catalog",
   "moduleOrderClassName": "dp_lms_course_catalog",
   "attributes": {

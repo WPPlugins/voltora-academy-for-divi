@@ -68,7 +68,11 @@ resolved.',
 	}
 
 	// Trigger lesson renderer if needed.
-	if ( ! empty( $target_lesson_slug ) || ! empty( $_GET['dp_lesson_id'] ) ) {
+	// A logged-in student without access to this course gets the guest hub below instead.
+	$dp_lms_viewer     = wp_get_current_user();
+	$dp_lms_is_staff   = (bool) array_intersect( array( 'dp_teacher', 'administrator' ), (array) $dp_lms_viewer->roles );
+	$dp_lms_show_guest = is_user_logged_in() && ! $dp_lms_is_staff && class_exists( 'DP_LMS_EnrollmentRepository' ) && ! ( new DP_LMS_EnrollmentRepository() )->student_can_access_course( $dp_lms_viewer->ID, absint( $course_data->id ) );
+	if ( ! $dp_lms_show_guest && ( ! empty( $target_lesson_slug ) || ! empty( $_GET['dp_lesson_id'] ) ) ) {
 		$renderer_path = __DIR__ . '/lesson.php';
 		if ( file_exists( $renderer_path ) ) {
 			require_once $renderer_path;
@@ -106,6 +110,8 @@ resolved.',
 			$service_class      = apply_filters( 'dp_lms_enrollment_service_class', 'DP_LMS_EnrollmentService' );
 			$enrollment_service = new $service_class();
 			$is_enrolled        = $enrollment_service->is_student_enrolled( $user_id, $course_id );
+			// Extensions may restrict course access through the shared access filter.
+			$is_enrolled = $is_enrolled && (bool) apply_filters( 'dp_lms_student_can_access_course', true, (int) $course_id, (int) $user_id );
 		}
 	}
 

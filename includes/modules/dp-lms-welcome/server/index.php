@@ -58,23 +58,31 @@ class DpLmsWelcome implements DependencyInterface {
 	 */
 	public static function render_callback( $attrs, $content = null, $block = null, $elements = null ) {
 		try {
-			$headline  = $attrs['headline'] ?? '';
-			$login_url = wp_login_url();
+			$headline   = $attrs['headline'] ?? '';
+			$portal_url = site_url( '/my-account/' );
 
 			ob_start();
 			?>
 			<div class="dp-lms-welcome-container et_pb_module_inner">
-				<div class="dp-lms-welcome-card"<?php echo ( ! is_admin() && ( ! function_exists( 'et_core_is_fb_enabled' ) || ! et_core_is_fb_enabled() ) ) ? ' data-dp-welcome-redirect="' . esc_url( $login_url ) . '"' : ''; ?>>
+				<div class="dp-lms-welcome-card"<?php echo ( ! is_admin() && ( ! function_exists( 'et_core_is_fb_enabled' ) || ! et_core_is_fb_enabled() ) ) ? ' data-dp-welcome-redirect="' . esc_url( $portal_url ) . '"' : ''; ?>>
 					<div class="dp-lms-welcome-badge">
 						<span class="dp-lms-welcome-icon" aria-hidden="true"></span>
 					</div>
 					<h1 class="dp-lms-welcome-title"><?php echo esc_html( $headline ? $headline : __( 'Account Created Successfully!', 'voltora-academy-for-divi' ) ); ?></h1>
 					<p class="dp-lms-welcome-salutation"><?php esc_html_e( 'Welcome aboard!', 'voltora-academy-for-divi' ); ?></p>
 					<div class="dp-lms-welcome-instruction">
-						<p><?php esc_html_e( 'Your profile has been created successfully. You will now be transferred to your Student Portal.', 'voltora-academy-for-divi' ); ?></p>
+						<p>
+							<?php
+							if ( ! is_user_logged_in() ) {
+								esc_html_e( "You'll log in and be directed to your Student Portal.", 'voltora-academy-for-divi' );
+							} else {
+								esc_html_e( 'Your profile has been created successfully. You will now be transferred to your Student Portal.', 'voltora-academy-for-divi' );
+							}
+							?>
+						</p>
 					</div>
 					<div class="dp-lms-welcome-footer">
-						<a href="<?php echo esc_url( wp_login_url() ); ?>" class="dp-lms-welcome-cta">
+						<a href="<?php echo esc_url( $portal_url ); ?>" class="dp-lms-welcome-cta">
 							<?php esc_html_e( 'Go to Student Portal →', 'voltora-academy-for-divi' ); ?>
 						</a>
 					</div>

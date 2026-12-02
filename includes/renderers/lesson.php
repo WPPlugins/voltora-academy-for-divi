@@ -54,8 +54,11 @@ function dp_lms_render_lesson( $course_slug = '', $lesson_slug = '' ) {
 	// Authorization and Access Verification - Strictly tracking standardized system specs.
 	$current_user = wp_get_current_user();
 
+	// Progress and quiz submissions require course access (course staff excepted).
+	$dp_lms_can_use_course = current_user_can( 'manage_dp_lms_courses' ) || ( class_exists( 'DP_LMS_EnrollmentRepository' ) && ( new DP_LMS_EnrollmentRepository() )->student_can_access_course( $current_user->ID, $lesson->course_id ) );
+
 	// Process curriculum milestones safely through Service orchestration layers.
-	if ( isset( $_POST['dp_lms_complete'] ) && ! empty( $_POST['lesson_id'] ) ) {
+	if ( $dp_lms_can_use_course && isset( $_POST['dp_lms_complete'] ) && ! empty( $_POST['lesson_id'] ) ) {
 		$submitted_lesson_id = absint( wp_unslash( $_POST['lesson_id'] ) );
 		if ( absint( $lesson->id ) === $submitted_lesson_id ) {
 			check_admin_referer( 'dp_lms_complete_lesson_' . $lesson->id );
@@ -73,7 +76,7 @@ function dp_lms_render_lesson( $course_slug = '', $lesson_slug = '' ) {
 
 	// Process interactive evaluation quiz forms via the centralized QuizService orchestration layer.
 	$quiz_nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
-	if ( isset( $_POST['quiz_module_id'] ) && wp_verify_nonce( $quiz_nonce, 'dp_lms_submit_quiz_' . intval( $lesson->id ) ) ) {
+	if ( $dp_lms_can_use_course && isset( $_POST['quiz_module_id'] ) && wp_verify_nonce( $quiz_nonce, 'dp_lms_submit_quiz_' . intval( $lesson->id ) ) ) {
 		$quiz_id   = intval( wp_unslash( $_POST['quiz_module_id'] ) );
 		$responses = array();
 
@@ -117,7 +120,7 @@ function dp_lms_render_lesson( $course_slug = '', $lesson_slug = '' ) {
 
 	if ( ! $is_teacher && class_exists( 'DP_LMS_EnrollmentRepository' ) ) {
 		$enroll_repo = new DP_LMS_EnrollmentRepository();
-		$is_enrolled = in_array( absint( $lesson->course_id ), $enroll_repo->get_enrolled_course_ids_by_student( $current_user->ID ), true );
+		$is_enrolled = $enroll_repo->student_can_access_course( $current_user->ID, $lesson->course_id );
 		if ( ! $is_enrolled ) {
 			wp_die( esc_html__( 'You are not enrolled in this course.', 'voltora-academy-for-divi' ), 403 );
 		}

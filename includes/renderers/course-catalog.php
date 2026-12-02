@@ -30,7 +30,7 @@ function dp_lms_render_course_catalog() {
 
 	$enrolled_course_ids = array();
 	if ( $user_id > 0 ) {
-		$enrolled_course_ids = $enrollment_repo->get_enrolled_course_ids_by_student( $user_id );
+		$enrolled_course_ids = $enrollment_repo->get_accessible_course_ids_by_student( $user_id );
 	}
 	?>
 	<div class="dp-lms-marketplace-container">

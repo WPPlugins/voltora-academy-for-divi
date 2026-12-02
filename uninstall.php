@@ -93,6 +93,7 @@ delete_option( 'dp_lms_settings' );
 delete_option( 'dp_lms_version' );
 delete_option( 'dp_lms_roles_version' );
 delete_option( 'voltora_lms_pages_provisioned' );
+delete_option( 'dp_lms_flush_rewrite_rules' );
 delete_option( 'dp_lms_core_db_version' );
 
 // Delete only the pages this plugin recorded when it created them.
@@ -114,6 +115,7 @@ if ( is_array( $dp_lms_tracked_page_ids ) && ! empty( $dp_lms_tracked_page_ids )
 }
 
 delete_option( 'voltora_lms_created_page_ids' );
+delete_option( 'voltora_lms_reused_page_ids' );
 
 // Plugin transients: dp_lms_admin_notice and any other dp_lms_* transient, with their timeout rows.
 delete_transient( 'dp_lms_admin_notice' );

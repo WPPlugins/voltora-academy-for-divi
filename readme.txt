@@ -2,9 +2,9 @@
 Contributors: divipowertools
 Tags: lms, courses, education, divi, learning
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,7 +49,7 @@ Demo: https://voltora-academy-lite.divi-power.com/
 3. Install and activate.
 4. Open the Voltora Academy menu to create your first course.
 
-On activation the plugin can create the Courses, Register, and Welcome pages. Confirm they are published.
+When Divi 5 is active, the plugin creates the Welcome, Courses, Register and My Account pages (at activation, or on the first admin page load after Divi 5 is turned on). Confirm they are published.
 
 == Development ==
 
@@ -66,7 +66,7 @@ Those files are the React module entry points. The src/index.jsx files are the u
 
 = Does this require Divi 5? =
 
-Yes. It is built for Divi 5.0+ only and is not supported on older Divi or non-Divi themes.
+Yes. It is built for Divi 5.0+ only. You can activate it without Divi 5 (for example, on a Divi 4 site) without errors and use the admin dashboard to set up courses, but pages aren't created and the Divi modules don't load until Divi 5 is active. Administrators see a dismissible "requires Divi 5" notice until then. Once Divi 5 is active, the Welcome, Courses, Register and My Account pages are created on the next admin page load.
 
 = Does it work with any Divi 5 site? =
 
@@ -101,6 +101,13 @@ Delete (not just Deactivate) runs uninstall and removes this plugin's custom dat
 
 == Changelog ==
 
+= 1.0.2 =
+* Divi 4 compatibility: the plugin now activates without errors when Divi 4 is the active theme, or when Divi isn't installed. Its admin features work, but pages aren't created and the Divi modules don't load until Divi 5 is active, and administrators see a dismissible "requires Divi 5" notice. Divi 5 behavior is unchanged.
+* Pages: Welcome, Courses, Register and My Account are created only when Divi 5 is active (at activation, or on the first admin page load after Divi 5 is turned on). Activation no longer deletes any page. Page setup finishes only when all four pages exist and retries on the next admin visit if a page could not be created.
+* If a site already has its own Welcome or Courses page without the Voltora module, or an unpublished page using a Voltora page URL, it is kept and administrators see a dismissible notice to add the module, publish it, or change its URL.
+* Fixed: course pages (/courses/<course>/) showed "no results found" after activation until Permalinks were re-saved. Voltora now refreshes its links on the next page load after activation, and once after each update, which also repairs sites already affected.
+* Visual Builder: the Voltora modules now show their own icon, and the module placeholder styles load from the module stylesheet instead of inline styles.
+
 = 1.0.1 =
 * Requires Divi 5 (theme or Divi Builder plugin); shows a notice instead of loading on Divi 4.
 * Fixed: quiz questions saved without answer options.
@@ -116,6 +123,9 @@ Delete (not just Deactivate) runs uninstall and removes this plugin's custom dat
 * Repository and service architecture
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Divi 4-safe activation: the plugin now activates without errors on Divi 4 or without Divi; pages and Divi modules wait for Divi 5. Also fixes course links that needed a Permalinks re-save.
 
 = 1.0.1 =
 Requires Divi 5. Fixes quiz questions saved without answer options.
