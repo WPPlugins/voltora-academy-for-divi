@@ -132,7 +132,7 @@ class DpLmsCourseCatalog implements DependencyInterface {
 				'voltora-registration-js',
 				plugins_url( 'assets/js/register-auth.js', $dp_lms_plugin_file ),
 				array( 'jquery' ),
-				'1.0.2',
+				'1.0.3',
 				true
 			);
 			wp_localize_script(

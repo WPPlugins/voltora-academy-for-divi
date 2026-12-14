@@ -12,6 +12,20 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+// 2. Shared-data guard: keep everything when another Voltora Academy plugin is installed.
+// Courses, students and grades live in tables, options, roles and pages shared by every Voltora Academy
+// plugin, so deleting this plugin must not remove them while another one is installed. The other plugin
+// is found by the Text Domain in its plugin header (not by folder name, so a renamed folder still counts),
+// installed or active. With no other Voltora Academy plugin installed, the full cleanup below runs unchanged.
+if ( ! function_exists( 'get_plugins' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+foreach ( get_plugins() as $dp_lms_installed_file => $dp_lms_installed_data ) {
+	if ( WP_UNINSTALL_PLUGIN !== $dp_lms_installed_file && 0 === strpos( (string) $dp_lms_installed_data['TextDomain'], 'voltora-academy' ) ) {
+		return;
+	}
+}
+
 global $wpdb;
 
 /**
