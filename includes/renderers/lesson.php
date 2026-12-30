@@ -77,7 +77,14 @@ function dp_lms_render_lesson( $course_slug = '', $lesson_slug = '' ) {
 	// Process interactive evaluation quiz forms via the centralized QuizService orchestration layer.
 	$quiz_nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
 	if ( $dp_lms_can_use_course && isset( $_POST['quiz_module_id'] ) && wp_verify_nonce( $quiz_nonce, 'dp_lms_submit_quiz_' . intval( $lesson->id ) ) ) {
-		$quiz_id   = intval( wp_unslash( $_POST['quiz_module_id'] ) );
+		$submitted_quiz_id  = absint( wp_unslash( $_POST['quiz_module_id'] ) );
+		$authorized_quiz_id = absint( $lesson->id );
+		$is_quiz_lesson     = isset( $lesson->type ) && 'interactive_quiz' === $lesson->type;
+
+		if ( ! $is_quiz_lesson || $submitted_quiz_id !== $authorized_quiz_id ) {
+			wp_die( esc_html__( 'Invalid quiz submission.', 'voltora-academy-for-divi' ), 403 );
+		}
+
 		$responses = array();
 
 		// Parse and isolate all incoming response fields keyed by question ID.
@@ -85,19 +92,23 @@ function dp_lms_render_lesson( $course_slug = '', $lesson_slug = '' ) {
 			if ( 0 === strpos( $key, 'q_' ) ) {
 				$question_id = intval( substr( $key, 2 ) );
 				if ( $question_id > 0 ) {
-					$responses[ $question_id ] = is_array( $value ) ? array_map( 'sanitize_text_field', $value ) : sanitize_text_field( wp_unslash( $value ) );
+					$responses[ $question_id ] = is_array( $value ) ? array_map( 'sanitize_text_field', wp_unslash( $value ) ) : sanitize_text_field( wp_unslash( $value ) );
 				}
 			}
 		}
 
 		if ( class_exists( '\DP_LMS\Services\QuizService' ) ) {
 			$quiz_service = new \DP_LMS\Services\QuizService();
-			$final_grade  = $quiz_service->grade_quiz( $current_user->ID, $quiz_id, $responses );
+			$final_grade  = $quiz_service->grade_quiz( $current_user->ID, $authorized_quiz_id, $responses, absint( $lesson->course_id ) );
+
+			if ( false === $final_grade ) {
+				wp_die( esc_html__( 'Invalid quiz submission.', 'voltora-academy-for-divi' ), 403 );
+			}
 
 			// Automatically register completion state if final mark meets or exceeds passing score (70%).
 			if ( $final_grade >= 70 && class_exists( 'DP_LMS_ProgressService' ) ) {
 				$progress_service = new DP_LMS_ProgressService();
-				$progress_service->complete_module_item( $current_user->ID, $lesson->course_id, $quiz_id );
+				$progress_service->complete_module_item( $current_user->ID, absint( $lesson->course_id ), $authorized_quiz_id );
 			}
 
 			$dp_lms_request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';

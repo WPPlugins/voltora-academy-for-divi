@@ -3,7 +3,7 @@
  * Plugin Name: Voltora Academy for Divi
  * Plugin URI: https://divi-power.com/voltora-academy/
  * Description: A lightweight learning management system built natively for Divi 5. Create unlimited courses, lessons, quizzes, and track student progress.
- * Version:     1.0.3
+ * Version:     1.0.4
  * Requires at least: 7.0
  * Requires PHP: 7.4
  * Author:      DiviPower
@@ -585,9 +585,9 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 		$first_name = sanitize_text_field( wp_unslash( $_POST['first_name'] ?? '' ) );
 		$last_name  = sanitize_text_field( wp_unslash( $_POST['last_name'] ?? '' ) );
 		$user_email = sanitize_email( wp_unslash( $_POST['user_email'] ?? '' ) );
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, ET.Sniffs.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
 		$user_pass = isset( $_POST['user_pass'] ) ? wp_unslash( $_POST['user_pass'] ) : '';
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, ET.Sniffs.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
 		$user_pass_confirm = isset( $_POST['user_pass_confirm'] ) ? wp_unslash( $_POST['user_pass_confirm'] ) : '';
 
 		$errors = array();
@@ -638,7 +638,7 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 
 		// Build payload.
 		$raw_email = isset( $_POST['user_email'] ) ? sanitize_email( wp_unslash( $_POST['user_email'] ) ) : '';
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- password must not be sanitized with sanitize_text_field
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, ET.Sniffs.ValidatedSanitizedInput.InputNotSanitized -- password must not be sanitized with sanitize_text_field
 		$raw_pass = isset( $_POST['user_pass'] ) ? wp_unslash( $_POST['user_pass'] ) : '';
 		$raw_auto = isset( $_POST['auto_enroll'] ) ? absint( wp_unslash( $_POST['auto_enroll'] ) ) : 0;
 
@@ -735,7 +735,7 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 				'voltora-registration-js',
 				plugin_dir_url( __FILE__ ) . 'assets/js/register-auth.js',
 				array( 'jquery' ),
-				'1.0.3',
+				'1.0.4',
 				true
 			);
 			wp_localize_script(
@@ -1015,7 +1015,7 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 				wp_die( esc_html__( 'You do not have permission to unenroll students.', 'voltora-academy-for-divi' ), 403 );
 			}
 			global $wpdb;
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$dp_lms_enr_course = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT course_id FROM %i WHERE id = %d', $wpdb->prefix . 'dp_lms_enrollments', $enrollment_id ) );
 			if ( ! dp_lms_user_can_manage_course( $dp_lms_enr_course ) ) {
 				wp_die( esc_html__( 'You can only unenroll students from courses that you teach.', 'voltora-academy-for-divi' ), 403 );
@@ -1124,43 +1124,49 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 			$question_id = isset( $_POST['question_id'] ) ? intval( wp_unslash( $_POST['question_id'] ) ) : 0;
 			if ( $question_id > 0 ) {
 				check_admin_referer( 'dp_lms_edit_question_' . $question_id );
-				$raw_options = isset( $_POST['q_options'] ) ? sanitize_textarea_field( wp_unslash( $_POST['q_options'] ) ) : '';
-				if ( class_exists( 'DP_LMS_QuestionRepository' ) ) {
-					$question_repo = new DP_LMS_QuestionRepository();
-
-					$q_text_input   = isset( $_POST['q_text'] ) ? wp_kses_post( wp_unslash( $_POST['q_text'] ) ) : '';
-					$q_type_input   = isset( $_POST['q_type'] ) ? sanitize_key( wp_unslash( $_POST['q_type'] ) ) : 'text';
-					$q_answer_input = isset( $_POST['q_answer'] ) ? sanitize_text_field( wp_unslash( $_POST['q_answer'] ) ) : '';
-
-					$payload = array(
-						'question_text'  => $q_text_input,
-						'question_type'  => $q_type_input,
-						'options'        => $raw_options,
-						'correct_answer' => $q_answer_input,
-					);
-
-					if ( method_exists( $question_repo, 'update_question' ) ) {
-						$question_repo->update_question( $question_id, $payload );
-					} else {
-						// Fallback: Format text lines into matching serialized array structure.
-						$lines_array        = array_filter( array_map( 'trim', explode( "\n", $raw_options ) ) );
-						$payload['options'] = implode( "\n", array_values( $lines_array ) );
-
-						global $wpdb;
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- intentional fallback when Repository method is unavailable
-						$wpdb->update(
-							"{$wpdb->prefix}dp_lms_questions",
-							$payload,
-							array( 'id' => $question_id ),
-							array( '%s', '%s', '%s', '%s' ),
-							array( '%d' )
-						);
-					}
-					$module_id = isset( $_GET['module_id'] ) ? intval( $_GET['module_id'] ) : 0;
-					$course_id = isset( $_GET['course_id'] ) ? intval( $_GET['course_id'] ) : 0;
-					wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=edit-module&id=' . $module_id . '&course_id=' . $course_id . '&updated=1' ) );
-					exit;
+				if ( ! class_exists( 'DP_LMS_QuestionRepository' ) || ! class_exists( 'DP_LMS_ModuleRepository' ) ) {
+					wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
 				}
+				$question_repo     = new DP_LMS_QuestionRepository();
+				$existing_question = $question_repo->get_question_by_id( $question_id );
+				$parent_module     = $existing_question ? ( new DP_LMS_ModuleRepository() )->get_module_by_id( $existing_question->module_id ) : null;
+				if ( ! $parent_module || ! dp_lms_user_can_manage_course( $parent_module->course_id ) ) {
+					wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+				}
+
+				$raw_options    = isset( $_POST['q_options'] ) ? sanitize_textarea_field( wp_unslash( $_POST['q_options'] ) ) : '';
+				$q_text_input   = isset( $_POST['q_text'] ) ? wp_kses_post( wp_unslash( $_POST['q_text'] ) ) : '';
+				$q_type_input   = isset( $_POST['q_type'] ) ? sanitize_key( wp_unslash( $_POST['q_type'] ) ) : 'text';
+				$q_answer_input = isset( $_POST['q_answer'] ) ? sanitize_text_field( wp_unslash( $_POST['q_answer'] ) ) : '';
+
+				$payload = array(
+					'question_text'  => $q_text_input,
+					'question_type'  => $q_type_input,
+					'options'        => $raw_options,
+					'correct_answer' => $q_answer_input,
+				);
+
+				if ( method_exists( $question_repo, 'update_question' ) ) {
+					$question_repo->update_question( $question_id, $payload );
+				} else {
+					// Fallback: Format text lines into matching serialized array structure.
+					$lines_array        = array_filter( array_map( 'trim', explode( "\n", $raw_options ) ) );
+					$payload['options'] = implode( "\n", array_values( $lines_array ) );
+
+					global $wpdb;
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- intentional fallback when Repository method is unavailable
+					$wpdb->update(
+						"{$wpdb->prefix}dp_lms_questions",
+						$payload,
+						array( 'id' => $question_id ),
+						array( '%s', '%s', '%s', '%s' ),
+						array( '%d' )
+					);
+				}
+				$module_id = absint( $parent_module->id );
+				$course_id = absint( $parent_module->course_id );
+				wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=edit-module&id=' . $module_id . '&course_id=' . $course_id . '&updated=1' ) );
+				exit;
 			}
 		}
 
@@ -1169,6 +1175,14 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 			$module_id = isset( $_GET['id'] ) ? intval( wp_unslash( $_GET['id'] ) ) : 0;
 			if ( $module_id > 0 ) {
 				check_admin_referer( 'dp_lms_edit_module_' . $module_id );
+				if ( ! class_exists( 'DP_LMS_ModuleRepository' ) ) {
+					wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+				}
+				$module_repo     = new DP_LMS_ModuleRepository();
+				$existing_module = $module_repo->get_module_by_id( $module_id );
+				if ( ! $existing_module || ! dp_lms_user_can_manage_course( $existing_module->course_id ) ) {
+					wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+				}
 
 				$m_title_input   = isset( $_POST['m_title'] ) ? sanitize_text_field( wp_unslash( $_POST['m_title'] ) ) : '';
 				$m_slug_raw      = isset( $_POST['m_slug'] ) ? sanitize_title( wp_unslash( $_POST['m_slug'] ) ) : '';
@@ -1185,26 +1199,23 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 					'url'     => $m_url_input,
 				);
 
-				if ( class_exists( 'DP_LMS_ModuleRepository' ) ) {
-					$module_repo = new DP_LMS_ModuleRepository();
-					if ( method_exists( $module_repo, 'update_module' ) ) {
-						$module_repo->update_module( $module_id, $payload );
-					} else {
-						global $wpdb;
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- intentional fallback when Repository method is unavailable
-						$wpdb->update(
-							"{$wpdb->prefix}dp_lms_modules",
-							$payload,
-							array( 'id' => $module_id ),
-							array( '%s', '%s', '%s', '%s', '%s' ),
-							array( '%d' )
-						);
-					}
-
-					$course_id = isset( $_GET['course_id'] ) ? intval( $_GET['course_id'] ) : 0;
-					wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=edit-module&id=' . $module_id . '&course_id=' . $course_id . '&updated=1' ) );
-					exit;
+				if ( method_exists( $module_repo, 'update_module' ) ) {
+					$module_repo->update_module( $module_id, $payload );
+				} else {
+					global $wpdb;
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- intentional fallback when Repository method is unavailable
+					$wpdb->update(
+						"{$wpdb->prefix}dp_lms_modules",
+						$payload,
+						array( 'id' => $module_id ),
+						array( '%s', '%s', '%s', '%s', '%s' ),
+						array( '%d' )
+					);
 				}
+
+				$course_id = absint( $existing_module->course_id );
+				wp_safe_redirect( admin_url( 'admin.php?page=voltora-academy-for-divi&view=edit-module&id=' . $module_id . '&course_id=' . $course_id . '&updated=1' ) );
+				exit;
 			}
 		}
 
@@ -1616,27 +1627,41 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 			$question_id = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0;
 			$q_repo      = class_exists( 'DP_LMS_QuestionRepository' ) ? new DP_LMS_QuestionRepository() : null;
 			$question    = $q_repo ? $q_repo->get_question_by_id( $question_id ) : null;
+			$q_module    = ( $question && class_exists( 'DP_LMS_ModuleRepository' ) ) ? ( new DP_LMS_ModuleRepository() )->get_module_by_id( $question->module_id ) : null;
+
+			if ( ! $q_module ) {
+				if ( ! current_user_can( 'manage_options' ) ) {
+					wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+				}
+			} elseif ( ! dp_lms_user_can_manage_course( $q_module->course_id ) ) {
+				wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+			}
 
 			$data          = array(
 				'q'         => $question,
 				'id'        => $question_id,
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view-routing query args
-				'module_id' => isset( $_GET['module_id'] ) ? intval( $_GET['module_id'] ) : 0,
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view-routing query args
-				'course_id' => isset( $_GET['course_id'] ) ? intval( $_GET['course_id'] ) : 0,
+				'module_id' => $q_module ? absint( $q_module->id ) : 0,
+				'course_id' => $q_module ? absint( $q_module->course_id ) : 0,
 				'accent'    => 'var(--dp-accent, #0073aa)',
 				'base_slug' => 'voltora-academy-for-divi',
 			);
 			$template_file = $plugin_path . 'templates/admin-question-edit.php';
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view-routing query args; primary routing uses DP_LMS_RequestValidator
-		} elseif ( 'edit-module' === $current_view || ( isset( $_GET['action'] ) && 'edit_item' === $_GET['action'] ) ) {
+		} elseif ( 'edit-module' === $current_view || ( isset( $_GET['action'] ) && 'edit_item' === sanitize_key( wp_unslash( $_GET['action'] ) ) ) ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view-routing query args
-			$module_id   = isset( $_GET['id'] ) ? intval( $_GET['id'] ) : 0;
+			$module_id   = isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0;
 			$module_repo = class_exists( 'DP_LMS_ModuleRepository' ) ? new DP_LMS_ModuleRepository() : null;
 			$module      = $module_repo ? $module_repo->get_module_by_id( $module_id ) : null;
 
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view-routing query args
-			$course_id   = $module ? intval( $module->course_id ) : ( isset( $_GET['course_id'] ) ? intval( $_GET['course_id'] ) : 0 );
+			if ( ! $module ) {
+				if ( ! current_user_can( 'manage_options' ) ) {
+					wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+				}
+			} elseif ( ! dp_lms_user_can_manage_course( $module->course_id ) ) {
+				wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+			}
+
+			$course_id   = $module ? absint( $module->course_id ) : 0;
 			$course_repo = class_exists( 'DP_LMS_CourseRepository' ) ? new DP_LMS_CourseRepository() : null;
 			$course      = $course_repo ? $course_repo->get_course_by_id( $course_id ) : null;
 
@@ -1912,7 +1937,7 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 				'dpLmsAdmin',
 				array(
 					'ajaxUrl'            => admin_url( 'admin-ajax.php' ),
-					'reorderNonce'       => wp_create_nonce( 'dp_lms_reorder_nonce' ),
+					'reorderNonce'       => ( current_user_can( 'manage_options' ) || current_user_can( 'manage_dp_lms_courses' ) ) ? wp_create_nonce( 'dp_lms_reorder_nonce' ) : '',
 					'pdfTitle'           => __( 'Select PDF Resource', 'voltora-academy-for-divi' ),
 					'pdfButton'          => __( 'Use PDF', 'voltora-academy-for-divi' ),
 					'hintFillBlank'      => __( 'Enter the exact answer string. Not case-sensitive.', 'voltora-academy-for-divi' ),
@@ -2010,13 +2035,14 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 		check_ajax_referer( 'dp_lms_reorder_nonce', 'security' );
 
 		if ( ! current_user_can( 'manage_dp_lms_courses' ) && ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Insufficient permissions' );
+			wp_send_json_error( 'Insufficient permissions', 403 );
 		}
 
-		$order = isset( $_POST['order'] ) && is_array( $_POST['order'] ) ? array_map( 'absint', $_POST['order'] ) : array();
+		$raw_order = isset( $_POST['order'] ) && is_array( $_POST['order'] ) ? array_map( 'absint', wp_unslash( $_POST['order'] ) ) : array();
+		$order     = array_values( array_unique( array_filter( $raw_order ) ) );
 
 		if ( empty( $order ) ) {
-			wp_send_json_error( 'No order data received' );
+			wp_send_json_error( 'No order data received', 400 );
 		}
 
 		global $wpdb;
@@ -2033,18 +2059,42 @@ if ( function_exists( 'dp_lms_is_divi5_active' ) ) {
 		);
 
 		if ( ! $course_id ) {
-			wp_send_json_error( 'Could not determine course context' );
+			wp_send_json_error( 'Could not determine course context', 400 );
 		}
 
-		// Update sort_order for each module in the new sequence.
+		if ( ! dp_lms_user_can_manage_course( $course_id ) ) {
+			wp_send_json_error( 'Insufficient permissions', 403 );
+		}
+
+		// Validate every submitted module ID belongs to the same authorized course before writing any positions.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$course_module_ids = array_map(
+			'absint',
+			(array) $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT id FROM `{$wpdb->prefix}dp_lms_modules` WHERE course_id = %d",
+					$course_id
+				)
+			)
+		);
+		// phpcs:enable
+
+		if ( ! empty( array_diff( $order, $course_module_ids ) ) ) {
+			wp_send_json_error( 'All modules must belong to the same authorized course', 403 );
+		}
+
+		// Update sort_order for each module in the new sequence, scoped to the authorized course.
 		foreach ( $order as $index => $module_id ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$wpdb->update(
 				$table,
 				array( 'sort_order' => $index ),
-				array( 'id' => $module_id ),
+				array(
+					'id'        => $module_id,
+					'course_id' => $course_id,
+				),
 				array( '%d' ),
-				array( '%d' )
+				array( '%d', '%d' )
 			);
 		}
 

@@ -4,7 +4,7 @@ Tags: lms, courses, education, divi, learning
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,10 @@ No. Whichever copy WordPress loads later stays off and shows an administrator no
 
 == Changelog ==
 
+= 1.0.4 =
+* Security: editing or reordering modules and questions now checks that the user is allowed to manage the course that owns them. Reordering also confirms that every module belongs to that same course before anything is saved.
+* Security: quiz grading and lesson progress now use the lesson being viewed. A quiz submission that names a different quiz, or a progress update for an item that is not part of that course, is rejected.
+* Security: a few request values that were read without cleaning are now cleaned before use.
 = 1.0.3 =
 * Safer side-by-side installs: if another Voltora Academy edition is already active, whichever copy loads later stays off and shows an administrator notice instead of a fatal error. The check uses no plugin names.
 * Deleting this plugin while another Voltora Academy edition is installed now keeps the shared courses, students, grades, roles and pages. With no other Voltora Academy edition installed, deleting still removes this plugin's data as before.
@@ -135,6 +139,8 @@ No. Whichever copy WordPress loads later stays off and shows an administrator no
 
 == Upgrade Notice ==
 
+= 1.0.4 =
+Security update: curriculum editing and reordering now check course ownership, quiz grading and progress are tied to the lesson being viewed, and request values are cleaned before use.
 = 1.0.3 =
 Safer editions: no fatal error if another Voltora Academy edition is active (the copy that loads later stays off with a notice), and deleting this plugin keeps your data when another Voltora Academy edition is installed. Missing database tables are now recreated automatically.
 

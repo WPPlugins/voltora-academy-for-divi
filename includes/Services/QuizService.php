@@ -54,17 +54,35 @@ class QuizService {
 	/**
 	 * Auto‑grade a quiz submission and log operations securely via repositories.
 	 *
-	 * @param int   $student_id WordPress User Identity ID tracking student profiles.
-	 * @param int   $module_id  Target module primary identification key (interactive_quiz block).
-	 * @param array $responses  Associative payload array of answers keyed by question database ID.
-	 * @return int Calculated evaluation percentage grade mark score scaled to a 0‑100 integer bounds.
+	 * @param int   $student_id         WordPress User Identity ID tracking student profiles.
+	 * @param int   $module_id          Target module primary identification key (interactive_quiz block).
+	 * @param array $responses          Associative payload array of answers keyed by question database ID.
+	 * @param int   $expected_course_id Optional authorized course ID that the quiz module must belong to.
+	 * @return int|false Calculated evaluation percentage grade mark score (0‑100), or false if unauthorized/invalid.
 	 */
-	public function grade_quiz( $student_id, $module_id, array $responses ) {
-		$student_id = absint( $student_id );
-		$module_id  = absint( $module_id );
+	public function grade_quiz( $student_id, $module_id, array $responses, $expected_course_id = 0 ) {
+		$student_id         = absint( $student_id );
+		$module_id          = absint( $module_id );
+		$expected_course_id = absint( $expected_course_id );
 
 		if ( empty( $student_id ) || empty( $module_id ) ) {
-			return 0;
+			return false;
+		}
+
+		// Confirm the target module exists, is an interactive quiz, belongs to the authorized course, and the student may access it.
+		if ( ! class_exists( 'DP_LMS_ModuleRepository' ) ) {
+			return false;
+		}
+		$module = ( new \DP_LMS_ModuleRepository() )->get_module_by_id( $module_id );
+		if ( ! $module || ! isset( $module->type ) || 'interactive_quiz' !== $module->type ) {
+			return false;
+		}
+		$module_course_id = absint( $module->course_id );
+		if ( $expected_course_id > 0 && $module_course_id !== $expected_course_id ) {
+			return false;
+		}
+		if ( ! user_can( $student_id, 'manage_dp_lms_courses' ) && class_exists( 'DP_LMS_EnrollmentRepository' ) && ! ( new \DP_LMS_EnrollmentRepository() )->student_can_access_course( $student_id, $module_course_id ) ) {
+			return false;
 		}
 
 		// Corrected architectural loop mapping to extract questions via QuestionRepository.

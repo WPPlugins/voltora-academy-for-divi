@@ -46,7 +46,7 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 			$enrollments_t = $wpdb_engine->prefix . 'dp_lms_enrollments';
 			$categories_t  = $wpdb_engine->prefix . 'dp_lms_categories';
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$course = $wpdb_engine->get_row(
 				$wpdb_engine->prepare(
 					'SELECT c.*, cat.name as cat_name, (SELECT COUNT(*) FROM %i WHERE course_id = c.id) as student_count FROM %i as c LEFT JOIN %i as cat ON c.category = cat.id WHERE c.slug = %s',
@@ -96,7 +96,7 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 			$enrollments_t = $wpdb->prefix . 'dp_lms_enrollments';
 			$categories_t  = $wpdb->prefix . 'dp_lms_categories';
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$course = $wpdb->get_row(
 				$wpdb->prepare(
 					'SELECT c.*, cat.name as cat_name,
@@ -136,7 +136,7 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 			$enrollments_t = $wpdb->prefix . 'dp_lms_enrollments';
 			$categories_t  = $wpdb->prefix . 'dp_lms_categories';
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$courses = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT c.*, cat.name as cat_name,
@@ -289,7 +289,7 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 		$modules_t     = $wpdb->prefix . 'dp_lms_modules';
 		$enrollments_t = $wpdb->prefix . 'dp_lms_enrollments';
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE course_id = %d', $modules_t, $course_id ) );
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE course_id = %d', $enrollments_t, $course_id ) );
 
@@ -418,7 +418,7 @@ class DP_LMS_CourseRepository extends DP_LMS_BaseRepository {
 
 		$wpdb = $this->wpdb;
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		while ( true ) {
 			if ( $exclude_id > 0 ) {
 				$check = $wpdb->get_var(

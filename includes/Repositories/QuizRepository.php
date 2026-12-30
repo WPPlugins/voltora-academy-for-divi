@@ -42,7 +42,7 @@ class DP_LMS_QuizRepository extends DP_LMS_BaseRepository {
 		if ( false === $submissions ) {
 			$wpdb = $this->wpdb;
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$submissions = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT * FROM %i WHERE student_id = %d ORDER BY submitted_at DESC',

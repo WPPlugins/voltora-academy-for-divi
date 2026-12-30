@@ -46,7 +46,7 @@ class DP_LMS_TeacherRepository extends DP_LMS_BaseRepository {
 			$courses_table     = $wpdb->prefix . 'dp_lms_courses';
 			$enrollments_table = $wpdb->prefix . 'dp_lms_enrollments';
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$analytics = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT c.id AS course_id, c.title,
@@ -88,7 +88,7 @@ class DP_LMS_TeacherRepository extends DP_LMS_BaseRepository {
 			$courses_table = $wpdb->prefix . 'dp_lms_courses';
 			$cats_table    = $wpdb->prefix . 'dp_lms_categories';
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$query = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT c.id, c.title, c.slug, cat.name AS cat_name
@@ -131,7 +131,7 @@ class DP_LMS_TeacherRepository extends DP_LMS_BaseRepository {
 		$modules_table     = $wpdb->prefix . 'dp_lms_modules';
 
 		foreach ( $users as $user ) {
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$course_count = intval(
 				$wpdb->get_var(
 					$wpdb->prepare(
@@ -203,7 +203,7 @@ class DP_LMS_TeacherRepository extends DP_LMS_BaseRepository {
 		$categories_table  = $wpdb->prefix . 'dp_lms_categories';
 		$enrollments_table = $wpdb->prefix . 'dp_lms_enrollments';
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT c.*, COALESCE(cat.name, 'General') as cat_name,

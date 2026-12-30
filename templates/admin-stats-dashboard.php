@@ -25,12 +25,12 @@ $dp_lms_base_slug    = isset( $data['base_slug'] ) ? sanitize_key( $data['base_s
 
 // Securely detect active sub-tabs using RequestValidator standard formatting mechanisms.
 $dp_lms_active_tab = 'current';
-// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only view state; no state change
-$dp_lms_raw_tab = isset( $_GET['tab'] ) ? wp_unslash( $_GET['tab'] ) : '';
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view state; no state change.
+$dp_lms_raw_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 if ( $dp_lms_raw_tab ) {
 	$dp_lms_active_tab = class_exists( '\DP_LMS_RequestValidator' )
 		? \DP_LMS_RequestValidator::sanitize_slug_string( $dp_lms_raw_tab )
-		: sanitize_key( $dp_lms_raw_tab );
+		: $dp_lms_raw_tab;
 }
 ?>
 

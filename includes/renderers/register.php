@@ -29,15 +29,11 @@ class Voltora_Register_Renderer {
 			return '<div class="voltora-register-success-msg">You are already logged in.</div>';
 		}
 
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- read-only view state; values sanitized immediately below
-		$dp_lms_raw_auto_enroll = isset( $_GET['auto_enroll'] ) ? wp_unslash( $_GET['auto_enroll'] ) : '';
-		$dp_lms_raw_redirect_to = isset( $_GET['redirect_to'] ) ? wp_unslash( $_GET['redirect_to'] ) : '';
-		$dp_lms_raw_tab         = isset( $_GET['tab'] ) ? wp_unslash( $_GET['tab'] ) : '';
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view state.
+		$auto_enroll = isset( $_GET['auto_enroll'] ) ? absint( wp_unslash( $_GET['auto_enroll'] ) ) : 0;
+		$redirect_to = isset( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redirect_to'] ) ) : '';
+		$active_tab  = ( isset( $_GET['tab'] ) && 'login' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) ? 'login' : 'register';
 		// phpcs:enable
-
-		$auto_enroll = $dp_lms_raw_auto_enroll ? absint( $dp_lms_raw_auto_enroll ) : 0;
-		$redirect_to = $dp_lms_raw_redirect_to ? esc_url_raw( $dp_lms_raw_redirect_to ) : '';
-		$active_tab  = ( 'login' === sanitize_key( $dp_lms_raw_tab ) ) ? 'login' : 'register';
 
 		ob_start();
 		?>
@@ -160,9 +156,9 @@ class Voltora_Register_Renderer {
 		$last_name  = sanitize_text_field( wp_unslash( $_POST['last_name'] ?? '' ) );
 		$user_login = sanitize_user( wp_unslash( $_POST['user_login'] ?? '' ) );
 		$user_email = sanitize_email( wp_unslash( $_POST['user_email'] ?? '' ) );
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, ET.Sniffs.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
 		$user_pass = isset( $_POST['user_pass'] ) ? wp_unslash( $_POST['user_pass'] ) : '';
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, ET.Sniffs.ValidatedSanitizedInput.InputNotSanitized -- password fields must not be sanitized
 		$user_pass_confirm = isset( $_POST['user_pass_confirm'] ) ? wp_unslash( $_POST['user_pass_confirm'] ) : '';
 
 		// Basic validation.
@@ -293,7 +289,7 @@ class Voltora_Register_Renderer {
 
 		$creds = array(
 			'user_login'    => sanitize_text_field( wp_unslash( $_POST['log'] ?? '' ) ),
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Password must not be sanitized.
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, ET.Sniffs.ValidatedSanitizedInput.InputNotSanitized -- Password must not be sanitized.
 			'user_password' => isset( $_POST['pwd'] ) ? wp_unslash( $_POST['pwd'] ) : '',
 			'remember'      => true,
 		);

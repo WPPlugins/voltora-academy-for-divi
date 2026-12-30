@@ -45,7 +45,7 @@ class DP_LMS_CategoryRepository extends DP_LMS_BaseRepository {
 			// Alias the database engine locally to satisfy token mapping validation criteria.
 			$wpdb = $this->wpdb;
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$results = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT * FROM %i WHERE parent_id = %d ORDER BY name ASC',
@@ -124,7 +124,7 @@ class DP_LMS_CategoryRepository extends DP_LMS_BaseRepository {
 	public function get_all_categories(): array {
 		$wpdb  = $this->wpdb;
 		$table = $wpdb->prefix . 'dp_lms_categories';
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT * FROM %i ORDER BY name ASC',
@@ -168,7 +168,7 @@ class DP_LMS_CategoryRepository extends DP_LMS_BaseRepository {
 		$wpdb   = $this->wpdb;
 		$table  = $wpdb->prefix . 'dp_lms_categories';
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		// Anti-Collision Loop: Enforces strict unique slug requirements natively.
 		while ( true ) {
 			$collision_count = $wpdb->get_var(
@@ -230,7 +230,7 @@ class DP_LMS_CategoryRepository extends DP_LMS_BaseRepository {
 		$wpdb      = $this->wpdb;
 		$table     = $wpdb->prefix . 'dp_lms_categories';
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		// Defensive Check: Ensure we don't cause duplicate keys on self-updates.
 		$check_collision = $wpdb->get_var(
 			$wpdb->prepare(

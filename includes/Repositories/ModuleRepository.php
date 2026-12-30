@@ -43,7 +43,7 @@ class DP_LMS_ModuleRepository extends DP_LMS_BaseRepository {
 		if ( false === $modules ) {
 			$wpdb = $this->wpdb;
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$modules = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT * FROM %i WHERE course_id = %d ORDER BY sort_order ASC, id ASC',
@@ -127,7 +127,7 @@ class DP_LMS_ModuleRepository extends DP_LMS_BaseRepository {
 
 		$wpdb = $this->wpdb;
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		// Pull parent contextual information first to avoid leaving orphan front-end transients.
 		$module = $wpdb->get_row(
 			$wpdb->prepare(
@@ -171,7 +171,7 @@ class DP_LMS_ModuleRepository extends DP_LMS_BaseRepository {
 			$wpdb          = $this->wpdb;
 			$courses_table = $wpdb->prefix . 'dp_lms_courses';
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$module = $wpdb->get_row(
 				$wpdb->prepare(
 					'SELECT m.*, c.title as course_title, c.slug as course_slug
@@ -211,7 +211,7 @@ class DP_LMS_ModuleRepository extends DP_LMS_BaseRepository {
 			$wpdb          = $this->wpdb;
 			$courses_table = $wpdb->prefix . 'dp_lms_courses';
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$module = $wpdb->get_row(
 				$wpdb->prepare(
 					'SELECT m.*, c.title as course_title, c.slug as course_slug
@@ -266,7 +266,7 @@ class DP_LMS_ModuleRepository extends DP_LMS_BaseRepository {
 
 		$wpdb = $this->wpdb;
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		while ( true ) {
 			if ( $exclude_id > 0 ) {
 				$check = $wpdb->get_var(

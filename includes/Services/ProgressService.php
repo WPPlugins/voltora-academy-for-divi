@@ -133,7 +133,7 @@ class DP_LMS_ProgressService {
 		if ( false === $pct ) {
 			$table_enrollments = $wpdb->prefix . 'dp_lms_enrollments';
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			// Extract tracking values securely from custom schema parameters.
 			$result = $wpdb->get_var(
 				$wpdb->prepare(
@@ -180,7 +180,7 @@ class DP_LMS_ProgressService {
 			$table_grades  = $wpdb->prefix . 'dp_lms_grades';
 			$table_modules = $wpdb->prefix . 'dp_lms_modules';
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			// Relational Aggregate Query: Average module grades matching this specific course container.
 			$result = $wpdb->get_var(
 				$wpdb->prepare(
@@ -229,7 +229,7 @@ class DP_LMS_ProgressService {
 			$table_grades  = $wpdb->prefix . 'dp_lms_grades';
 			$table_modules = $wpdb->prefix . 'dp_lms_modules';
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			// Extract the true mathematical mean of all recorded student scores for this course item.
 			$result = $wpdb->get_var(
 				$wpdb->prepare(
@@ -280,7 +280,7 @@ class DP_LMS_ProgressService {
 			$table_modules = $wpdb->prefix . 'dp_lms_modules';
 			$table_history = $wpdb->prefix . 'dp_lms_progress_history'; // Secure transactional complete/incomplete tracking log table.
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			// Pull modules bounded linearly to the specific target tracking scope.
 			$modules = $wpdb->get_results(
 				$wpdb->prepare(
@@ -344,7 +344,7 @@ class DP_LMS_ProgressService {
 		$modules_table = $wpdb->prefix . 'dp_lms_modules';
 		$grades_table  = $wpdb->prefix . 'dp_lms_grades';
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		// Identify overall scope.
 		$total_modules = intval(
 			$wpdb->get_var(
@@ -398,6 +398,15 @@ class DP_LMS_ProgressService {
 			return false;
 		}
 
+		// Confirm the target module belongs to the authorized course before recording progress.
+		if ( ! class_exists( 'DP_LMS_ModuleRepository' ) ) {
+			return false;
+		}
+		$module = ( new DP_LMS_ModuleRepository() )->get_module_by_id( $item_id );
+		if ( ! $module || absint( $module->course_id ) !== $course_id ) {
+			return false;
+		}
+
 		// 1. Record structural tracking change via repository mutation boundaries.
 		$logged = $this->enrollment_repo->log_progress_history( $user_id, $course_id, $item_id, 'module' );
 		if ( ! $logged ) {
@@ -441,7 +450,7 @@ class DP_LMS_ProgressService {
 		// Safe database connection leveraging the active progress history table.
 		$table_history = $wpdb->prefix . 'dp_lms_progress_history';
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$results = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT student_id FROM %i WHERE course_id = %d AND item_type = 'module'",

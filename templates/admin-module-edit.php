@@ -38,6 +38,10 @@ if ( ! $dp_lms_module || ! $dp_lms_course ) {
 	return;
 }
 
+if ( function_exists( 'dp_lms_user_can_manage_course' ) && ! dp_lms_user_can_manage_course( $dp_lms_module->course_id ) ) {
+	wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+}
+
 $dp_lms_is_quiz = ( 'interactive_quiz' === $dp_lms_module->type );
 ?>
 

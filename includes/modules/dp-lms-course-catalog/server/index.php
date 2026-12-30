@@ -132,7 +132,7 @@ class DpLmsCourseCatalog implements DependencyInterface {
 				'voltora-registration-js',
 				plugins_url( 'assets/js/register-auth.js', $dp_lms_plugin_file ),
 				array( 'jquery' ),
-				'1.0.3',
+				'1.0.4',
 				true
 			);
 			wp_localize_script(
@@ -145,11 +145,10 @@ class DpLmsCourseCatalog implements DependencyInterface {
 		}
 		// Synchronized with class-router-engine.php custom whitelisted rewrite variables.
 		$requested_course_slug = get_query_var( 'dp_lms_course_target' );
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- read-only course slug; sanitized immediately below
-		$dp_lms_raw_course = isset( $_GET['course'] ) ? wp_unslash( $_GET['course'] ) : '';
-		// phpcs:enable
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only course slug.
+		$dp_lms_raw_course = isset( $_GET['course'] ) ? sanitize_title( wp_unslash( $_GET['course'] ) ) : '';
 		if ( empty( $requested_course_slug ) && $dp_lms_raw_course ) {
-			$requested_course_slug = sanitize_title( $dp_lms_raw_course );
+			$requested_course_slug = $dp_lms_raw_course;
 		}
 
 		// Determine the active workspace state context using standard framework URL verification flags.

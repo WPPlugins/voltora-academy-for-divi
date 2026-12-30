@@ -44,7 +44,7 @@ class DP_LMS_EnrollmentRepository extends DP_LMS_BaseRepository {
 		if ( false === $enrollment ) {
 			$wpdb = $this->wpdb;
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$enrollment = $wpdb->get_row(
 				$wpdb->prepare(
 					'SELECT * FROM %i WHERE student_id = %d AND course_id = %d LIMIT 1',
@@ -169,7 +169,7 @@ class DP_LMS_EnrollmentRepository extends DP_LMS_BaseRepository {
 		if ( false === $course_ids ) {
 			$wpdb = $this->wpdb;
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$results = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT course_id FROM %i WHERE student_id = %d ORDER BY id DESC',
@@ -244,7 +244,7 @@ class DP_LMS_EnrollmentRepository extends DP_LMS_BaseRepository {
 		if ( false === $course_ids ) {
 			$wpdb = $this->wpdb;
 
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$results = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT course_id FROM %i WHERE student_id = %d AND status = %s ORDER BY id DESC',
@@ -298,7 +298,7 @@ class DP_LMS_EnrollmentRepository extends DP_LMS_BaseRepository {
 			// Leverage inherited database abstraction pointer from BaseRepository.
 			$enroll_table = $wpdb->prefix . 'dp_lms_enrollments';
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$results = $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT student_id, progress_percentage, status
@@ -332,7 +332,7 @@ class DP_LMS_EnrollmentRepository extends DP_LMS_BaseRepository {
 		if ( false === $total ) {
 			$wpdb = $this->wpdb;
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$results = $wpdb->get_col(
 				$wpdb->prepare(
 					'SELECT DISTINCT student_id FROM %i WHERE status = %s',
@@ -365,7 +365,7 @@ class DP_LMS_EnrollmentRepository extends DP_LMS_BaseRepository {
 		$wpdb          = $this->wpdb;
 		$courses_table = $wpdb->prefix . 'dp_lms_courses';
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT e.*, c.title as course_title, c.id as course_id
@@ -405,7 +405,7 @@ class DP_LMS_EnrollmentRepository extends DP_LMS_BaseRepository {
 		$wpdb          = $this->wpdb;
 		$table_history = $wpdb->prefix . 'dp_lms_progress_history';
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$exists = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT COUNT(*) FROM %i WHERE student_id = %d AND course_id = %d AND item_id = %d AND item_type = %s',

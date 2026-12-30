@@ -83,7 +83,7 @@ class EnrollmentService {
 			return new WP_Error( 'invalid_ids', 'Invalid user or course ID' );
 		}
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		// Prevent duplicate enrollments.
 		$exists = $wpdb->get_var(
 			$wpdb->prepare(
@@ -131,7 +131,7 @@ class EnrollmentService {
 			return false;
 		}
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$exists = $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT id FROM %i 
@@ -156,7 +156,7 @@ class EnrollmentService {
 	 */
 	public function get_enrollment( $enrollment_id ) {
 		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT * FROM %i WHERE id = %d',
@@ -176,7 +176,7 @@ class EnrollmentService {
 	 */
 	public function get_user_enrollments( $user_id ) {
 		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT * FROM %i WHERE student_id = %d ORDER BY enrolled_at DESC',
@@ -196,7 +196,7 @@ class EnrollmentService {
 	 */
 	public function get_course_enrollments( $course_id ) {
 		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT * FROM %i WHERE course_id = %d ORDER BY enrolled_at DESC',

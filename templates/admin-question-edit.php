@@ -38,6 +38,15 @@ if ( ! $dp_lms_question ) {
 	echo '<div class="wrap dp-lms-admin-wrap"><p>' . esc_html__( 'Question not found.', 'voltora-academy-for-divi' ) . '</p></div>';
 	return;
 }
+
+$dp_lms_owner_module = class_exists( 'DP_LMS_ModuleRepository' )
+	? ( new DP_LMS_ModuleRepository() )->get_module_by_id( $dp_lms_question->module_id )
+	: null;
+if ( ! $dp_lms_owner_module || ( function_exists( 'dp_lms_user_can_manage_course' ) && ! dp_lms_user_can_manage_course( $dp_lms_owner_module->course_id ) ) ) {
+	wp_die( esc_html__( 'You can only edit courses that you teach.', 'voltora-academy-for-divi' ), 403 );
+}
+$dp_lms_module_id = absint( $dp_lms_owner_module->id );
+$dp_lms_course_id = absint( $dp_lms_owner_module->course_id );
 ?>
 <div class="wrap dp-lms-admin-wrap">
 	<h1 class="dp-question-edit-title"><?php echo esc_html__( 'Edit Quiz Question', 'voltora-academy-for-divi' ); ?></h1>

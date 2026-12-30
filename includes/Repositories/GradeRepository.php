@@ -43,7 +43,7 @@ class DP_LMS_GradeRepository extends DP_LMS_BaseRepository {
 		if ( false === $grade ) {
 			$wpdb = $this->wpdb;
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$grade = $wpdb->get_row(
 				$wpdb->prepare(
 					'SELECT * FROM %i WHERE student_id = %d AND module_id = %d LIMIT 1',
@@ -79,7 +79,7 @@ class DP_LMS_GradeRepository extends DP_LMS_BaseRepository {
 		if ( false === $grades ) {
 			$wpdb = $this->wpdb;
 
-            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 			$grades = $wpdb->get_results(
 				$wpdb->prepare(
 					'SELECT * FROM %i WHERE student_id = %d ORDER BY id DESC',
@@ -114,7 +114,7 @@ class DP_LMS_GradeRepository extends DP_LMS_BaseRepository {
 
 		$wpdb = $this->wpdb;
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$raw = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT AVG(grade) FROM %i WHERE student_id = %d',
@@ -145,7 +145,7 @@ class DP_LMS_GradeRepository extends DP_LMS_BaseRepository {
 
 		$wpdb = $this->wpdb;
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder -- WP 6.2+ identifier placeholder.
 		$raw = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT AVG(g.grade) FROM %i g JOIN %i m ON g.module_id = m.id WHERE g.student_id = %d AND m.course_id IN (' . implode( ',', array_fill( 0, count( $course_ids ), '%d' ) ) . ')',
